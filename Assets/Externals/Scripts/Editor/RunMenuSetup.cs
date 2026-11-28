@@ -62,13 +62,13 @@ namespace FourCore.EditorTools
             {
                 GameObject reward=CanvasRoot("RewardScreen",290);
                 Label(reward.transform,"Title","STAGE CLEAR",58,0,270,1000,90,font).fontStyle=FontStyles.Bold;
-                Label(reward.transform,"Prompt","증강 하나를 선택하세요",28,0,175,1400,65,font);
-                UnityEngine.UI.Button freeze=Button(reward.transform,"FreezeReward","시간 정지 +2턴",-470,15,font);
-                UnityEngine.UI.Button shield=Button(reward.transform,"ShieldReward","쉴드 에너지 +1",0,15,font);
-                UnityEngine.UI.Button repair=Button(reward.transform,"RepairReward","코어 회복 속도 +1",470,15,font);
-                Label(reward.transform,"FreezeDescription","시간 정지 지속 시간 증가\n10턴 → 12턴",25,-470,-90,410,95,font);
-                Label(reward.transform,"ShieldDescription","에너지·쉴드 설치 한도 +1\n누적 추가 에너지 +0 → +1",25,0,-90,410,95,font);
-                Label(reward.transform,"RepairDescription","이동할 때마다 코어 회복량 +1\n회복량 1 → 2",25,470,-90,410,95,font);
+                Label(reward.transform,"Prompt","CHOOSE AN AUGMENT",28,0,175,1400,65,font);
+                UnityEngine.UI.Button freeze=Button(reward.transform,"FreezeReward","TIME STOP +2",-470,15,font);
+                UnityEngine.UI.Button shield=Button(reward.transform,"ShieldReward","SHIELD ENERGY +1",0,15,font);
+                UnityEngine.UI.Button repair=Button(reward.transform,"RepairReward","CORE REPAIR +1",470,15,font);
+                Label(reward.transform,"FreezeDescription","Time stop lasts\nlonger.\n10 -> 12 turns",25,-470,-90,410,95,font);
+                Label(reward.transform,"ShieldDescription","Energy and shield\ncap +1.\nBonus +0 -> +1",25,0,-90,410,95,font);
+                Label(reward.transform,"RepairDescription","Cores repair faster\nevery move.\nRepair 1 -> 2",25,470,-90,410,95,font);
                 Assign(flow,"rewardGroup",reward.GetComponent<CanvasGroup>());Assign(flow,"freezeReward",freeze);Assign(flow,"shieldReward",shield);Assign(flow,"repairReward",repair);reward.SetActive(false);
             }
             AugmentCardSetup.Apply(flow);

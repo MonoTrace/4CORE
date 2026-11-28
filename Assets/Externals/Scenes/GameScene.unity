@@ -448,8 +448,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: UTILITY  /  01
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -473,8 +473,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
+  m_fontSize: 11.16
+  m_fontSizeBase: 11.16
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -526,6 +526,55 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 74119433}
   m_CullTransparentMesh: 1
+--- !u!1 &123787313
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 123787315}
+  - component: {fileID: 123787314}
+  m_Layer: 0
+  m_Name: Post Process Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &123787314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 123787313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: c58991bc1129da24caa8b5fe213ef762, type: 2}
+--- !u!4 &123787315
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 123787313}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &129326796
 GameObject:
   m_ObjectHideFlags: 0
@@ -585,8 +634,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: DEFENSE  /  02
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -610,8 +659,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
+  m_fontSize: 11.16
+  m_fontSizeBase: 11.16
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -787,10 +836,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC99D\uAC15 \uD558\uB098\uB97C \uC120\uD0DD\uD558\uC138\uC694"
+  m_text: CHOOSE AN AUGMENT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -814,8 +863,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 14.88
+  m_fontSizeBase: 14.88
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1122,8 +1171,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: SCORE 0     HIGH 0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1147,8 +1196,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23
-  m_fontSizeBase: 23
+  m_fontSize: 14.26
+  m_fontSizeBase: 14.26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -1257,10 +1306,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2DC\uAC04 \uC815\uC9C0 \uC544\uC774\uD15C\uC758 \uC9C0\uC18D \uC2DC\uAC04 \uC99D\uAC00\n10\uD134 \u2192 12\uD134"
+  m_text: 'Time stop lasts
+
+    longer.
+
+    10 -> 12 turns'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1284,8 +1337,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 13.64
+  m_fontSizeBase: 13.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1297,7 +1350,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 4
+  m_lineSpacing: 45
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1767,10 +1820,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Stage Mode
+  m_text: STAGE MODE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1794,13 +1847,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 19.84
+  m_fontSizeBase: 19.84
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
@@ -2025,10 +2078,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uCE74\uB4DC \uD558\uB098\uB97C \uC120\uD0DD\uD574 \uB2E4\uC74C \uC2A4\uD14C\uC774\uC9C0\uB85C \uC9C4\uD589"
+  m_text: PICK A CARD TO START THE NEXT STAGE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2052,8 +2105,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 13.64
+  m_fontSizeBase: 13.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -2406,8 +2459,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2431,13 +2484,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 2.8
-  m_fontSizeBase: 2.8
+  m_fontSize: 1.736
+  m_fontSizeBase: 1.736
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -2504,7 +2557,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  - {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2604,10 +2657,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC120\uD0DD\uD558\uAE30   \u2192"
+  m_text: SELECT >
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2631,8 +2684,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 12.4
+  m_fontSizeBase: 12.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -2789,10 +2842,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC120\uD0DD\uD558\uAE30   \u2192"
+  m_text: SELECT >
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2816,8 +2869,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 12.4
+  m_fontSizeBase: 12.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -2947,8 +3000,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: MENU
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2972,13 +3025,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 19.84
+  m_fontSizeBase: 19.84
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3084,8 +3137,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: RETRY
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3109,13 +3162,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 19.84
+  m_fontSizeBase: 19.84
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3192,7 +3245,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: a81923a52a9ea70499ea49cd4fd7c744, type: 2}
   m_Color: {r: 0.15, g: 0.25, b: 0.4, a: 0.035}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -3411,7 +3464,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FourCore.ScoreHud
   scoreText: {fileID: 979994292}
   textAnimator: {fileID: 979994294}
-  scoreGainEffect: scorepop
+  scoreGainClip: score-gain
+  scoreGainPixelScale: 1.5
 --- !u!114 &979994292
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3434,8 +3488,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: SCORE  0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3459,8 +3513,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 18.6
+  m_fontSizeBase: 18.6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -3607,8 +3661,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3632,13 +3686,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 68
-  m_fontSizeBase: 68
+  m_fontSize: 42.16
+  m_fontSizeBase: 42.16
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3715,10 +3769,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC120\uD0DD\uD558\uAE30   \u2192"
+  m_text: SELECT >
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3742,8 +3796,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 12.4
+  m_fontSizeBase: 12.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -3873,8 +3927,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: A U G M E N T S
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3898,8 +3952,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 20
-  m_fontSizeBase: 20
+  m_fontSize: 12.4
+  m_fontSizeBase: 12.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -4049,8 +4103,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: QUIT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4074,13 +4128,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 19.84
+  m_fontSizeBase: 19.84
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
@@ -4186,8 +4240,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 4CORE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4211,13 +4265,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 120
-  m_fontSizeBase: 120
+  m_fontSize: 74.4
+  m_fontSizeBase: 74.4
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
@@ -4437,8 +4491,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: RECOVERY  /  03
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4462,8 +4516,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
+  m_fontSize: 11.16
+  m_fontSizeBase: 11.16
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
@@ -4791,10 +4845,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uCF54\uC5B4 \uD68C\uBCF5 \uC18D\uB3C4 +1"
+  m_text: CORE REPAIR +1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4818,13 +4872,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 18.6
+  m_fontSizeBase: 18.6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -5044,10 +5098,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC774\uB3D9\uD560 \uB54C\uB9C8\uB2E4 \uCF54\uC5B4 \uD68C\uBCF5\uB7C9 +1\n\uD68C\uBCF5\uB7C9 1 \u2192 2"
+  m_text: 'Cores repair faster
+
+    every move.
+
+    Repair 1 -> 2'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5071,8 +5129,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 13.64
+  m_fontSizeBase: 13.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5084,7 +5142,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 4
+  m_lineSpacing: 45
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -5181,10 +5239,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uCD5C\uB300 \uC274\uB4DC \uC5D0\uB108\uC9C0\uC640 \uC124\uCE58 \uD55C\uB3C4 +1\n\uB204\uC801 \uCD94\uAC00 \uC5D0\uB108\uC9C0 +0 \u2192 +1"
+  m_text: 'Energy and shield
+
+    cap +1.
+
+    Bonus +0 -> +1'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5208,8 +5270,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 22
-  m_fontSizeBase: 22
+  m_fontSize: 13.64
+  m_fontSizeBase: 13.64
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5221,7 +5283,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 4
+  m_lineSpacing: 45
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -5395,8 +5457,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: GAME OVER
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -5420,13 +5482,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 64
-  m_fontSizeBase: 64
+  m_fontSize: 39.68
+  m_fontSizeBase: 39.68
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -6173,10 +6235,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Infinite Mode
+  m_text: INFINITE MODE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
-  m_sharedMaterial: {fileID: -2430241270764053080, guid: aaf2e85f5680ecc479f7a8cf4c4140d3, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6200,13 +6262,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
-  m_fontSizeBase: 32
+  m_fontSize: 19.84
+  m_fontSizeBase: 19.84
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 4096
   m_textAlignment: 65535
@@ -6312,8 +6374,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: STAGE CLEAR
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6337,13 +6399,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 54
-  m_fontSizeBase: 54
+  m_fontSize: 33.48
+  m_fontSizeBase: 33.48
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -6447,10 +6509,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2DC\uAC04 \uC815\uC9C0 +2\uD134"
+  m_text: TIME STOP +2
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6474,13 +6536,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 18.6
+  m_fontSizeBase: 18.6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -6635,10 +6697,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC274\uB4DC \uC5D0\uB108\uC9C0 +1"
+  m_text: SHIELD ENERGY +1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
-  m_sharedMaterial: {fileID: 1079077047828218870, guid: 1d5615f11ba263043bbaa67faafe624f, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
+  m_sharedMaterial: {fileID: -7844852186563830338, guid: 6f017b506d84a824c9555f7655f0a291, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6662,13 +6724,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 18.6
+  m_fontSizeBase: 18.6
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -6729,3 +6791,4 @@ SceneRoots:
   - {fileID: 1766658879}
   - {fileID: 2037143923}
   - {fileID: 1791323558}
+  - {fileID: 123787315}

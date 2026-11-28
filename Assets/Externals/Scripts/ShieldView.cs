@@ -13,6 +13,11 @@ namespace FourCore
         private readonly List<(LineRenderer Line, float Started)> blasts = new();
         private Material effectMaterial;
         private readonly List<(LineRenderer Line, Vector3 Origin, Vector3 Velocity, float Angle, float Spin, float Started, Color Tint)> shards = new();
+        private readonly Dictionary<GridPosition, float> placedAt = new();
+        private MaterialPropertyBlock glowBlock;
+        private static readonly Color DefaultGlow = new(0.15f, 0.6f, 1f, 1f);
+        [SerializeField, Range(0f, 1f)] private float glowWhiten = 0.08f;   // how much brighter than the base tint
+        [SerializeField, Range(0f, 1f)] private float glowPulse = 0.22f;    // extra brightness at the top of the pulse
 
         public void BindAugments(RunState runState, AugmentCombatState state, TurnManager turns)
         { run = runState; augments = state; }
@@ -35,6 +40,7 @@ namespace FourCore
                 visuals[position].SetActive(false);
                 Destroy(visuals[position]);
                 visuals.Remove(position);
+                placedAt.Remove(position);
             }
 
             foreach (GridPosition position in cells)
@@ -45,6 +51,7 @@ namespace FourCore
                     visual.name = $"Shield {position}";
                     visual.transform.localPosition = GameConfig.LogicalToWorld(position, -0.04f);
                     visuals.Add(position, visual);
+                    placedAt[position] = Time.unscaledTime;
                 }
                 if (run?.PrimaryAugment != null)
                 {
@@ -107,8 +114,30 @@ namespace FourCore
                     i % 2 == 0 ? 230f : -230f, Time.unscaledTime, tint));
             }
         }
+        // Energy glow on the tile itself (no aura): a white flash when the shield goes down,
+        // then a bright pulse in coarse dot-art steps.
+        private void UpdateGlow()
+        {
+            glowBlock ??= new MaterialPropertyBlock();
+            Color tint = run?.PrimaryAugment != null ? AugmentCatalog.Color(run.PrimaryAugment.Value) : DefaultGlow;
+            float pulse = Mathf.Floor((0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.2f)) * 3.99f) / 3f;
+            foreach (KeyValuePair<GridPosition, GameObject> entry in visuals)
+            {
+                Transform fill = entry.Value.transform.Find("Fill");
+                if (fill == null || !fill.TryGetComponent(out MeshRenderer renderer)) continue;
+                float age = placedAt.TryGetValue(entry.Key, out float placed) ? Time.unscaledTime - placed : 1f;
+                float flash = Mathf.Floor(Mathf.Clamp01(1f - age / 0.3f) * 4f) / 4f;
+                Color color = Color.Lerp(tint, Color.white, Mathf.Clamp01(glowWhiten + glowPulse * pulse + 0.7f * flash));
+                color.a = 1f;
+                glowBlock.SetColor("_BaseColor", color);
+                glowBlock.SetColor("_Color", color);
+                renderer.SetPropertyBlock(glowBlock);
+            }
+        }
+
         private void Update()
         {
+            UpdateGlow();
             for (int i = shards.Count - 1; i >= 0; i--)
             {
                 var shard = shards[i];

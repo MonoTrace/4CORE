@@ -5,6 +5,8 @@ namespace FourCore
 {
     public sealed class BoardView : MonoBehaviour
     {
+        public const string GridTileResource = "PixelArt/GridTile";
+        public const string PixelRampShader = "4CORE/Pixel Ramp";
         [SerializeField] private Color gridColor = new(0.11f, 0.28f, 0.48f, 0.9f);
 
         private Mesh gridMesh;
@@ -25,22 +27,54 @@ namespace FourCore
             MeshFilter meshFilter = gridObject.AddComponent<MeshFilter>();
             MeshRenderer meshRenderer = gridObject.AddComponent<MeshRenderer>();
 
-            gridMesh = CreateGridMesh();
             modeColor = gridColor;
-            gridMaterial = CreateUnlitMaterial(gridColor, "Grid Material");
-            gridMaterial.SetOverrideTag("RenderType", "Transparent");
-            gridMaterial.renderQueue = (int)RenderQueue.Transparent;
-            gridMaterial.SetFloat("_Surface", 1f);
-            gridMaterial.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            gridMaterial.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            gridMaterial.SetFloat("_ZWrite", 0f);
-            gridMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            // PIXELFX-style pixel grid tile (see PixelArtSetup); plain lines when it hasn't been built.
+            Texture2D tile = Resources.Load<Texture2D>(GridTileResource);
+            Shader pixelShader = Shader.Find(PixelRampShader);
+            if (tile != null && pixelShader != null)
+            {
+                gridMesh = CreatePixelGridMesh(tile.width);
+                gridMaterial = new Material(pixelShader) { name = "Pixel Grid Material", color = gridColor, mainTexture = tile };
+            }
+            else
+            {
+                gridMesh = CreateGridMesh();
+                gridMaterial = CreateUnlitMaterial(gridColor, "Grid Material");
+                gridMaterial.SetOverrideTag("RenderType", "Transparent");
+                gridMaterial.renderQueue = (int)RenderQueue.Transparent;
+                gridMaterial.SetFloat("_Surface", 1f);
+                gridMaterial.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                gridMaterial.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                gridMaterial.SetFloat("_ZWrite", 0f);
+                gridMaterial.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            }
 
             meshFilter.sharedMesh = gridMesh;
             meshRenderer.sharedMaterial = gridMaterial;
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
             meshRenderer.sortingOrder = 0;
+        }
+
+        // One quad over the board with the tile repeated once per cell. It reaches one texel past the
+        // top/right edge so the closing grid line (the next tile's first row/column) is drawn too.
+        private static Mesh CreatePixelGridMesh(int tilePixels)
+        {
+            float halfBoard = GameConfig.PlayableGridSize * GameConfig.CellSize * 0.5f;
+            float texel = GameConfig.CellSize / Mathf.Max(1, tilePixels);
+            float max = halfBoard + texel;
+            float uvMax = GameConfig.PlayableGridSize + 1f / Mathf.Max(1, tilePixels);
+            Mesh mesh = new() { name = "16x16 Pixel Grid Mesh" };
+            mesh.vertices = new[]
+            {
+                new Vector3(-halfBoard, -halfBoard, 0f), new Vector3(-halfBoard, max, 0f),
+                new Vector3(max, max, 0f), new Vector3(max, -halfBoard, 0f)
+            };
+            mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, uvMax), new Vector2(uvMax, uvMax), new Vector2(uvMax, 0f) };
+            mesh.colors = new[] { Color.white, Color.white, Color.white, Color.white };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         private static Mesh CreateGridMesh()

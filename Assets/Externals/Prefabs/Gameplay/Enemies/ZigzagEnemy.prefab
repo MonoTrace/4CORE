@@ -259,6 +259,8 @@ MonoBehaviour:
   pathView: {fileID: 2655865113368833130}
   missilePathView: {fileID: 0}
   missilePrefab: {fileID: 0}
+  missileEffectScale: 0.7
+  phaseGhostAlpha: 0.28
   armorOutline: {fileID: 478296018531310862}
 --- !u!1 &8453800340292197243
 GameObject:
@@ -300,7 +302,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8453800340292197243}
-  m_Mesh: {fileID: 4300000, guid: ef7d2aa7f7a0bea45b56787a9af29601, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 890586901e4902a4289b0e6a9c5f99d5, type: 2}
 --- !u!23 &6848452407857509003
 MeshRenderer:
   m_ObjectHideFlags: 0

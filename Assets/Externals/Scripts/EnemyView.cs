@@ -9,6 +9,7 @@ namespace FourCore
         [SerializeField] private EnemyPathView missilePathView;
         [SerializeField] private SpriteRenderer missilePrefab;
         [SerializeField, Min(0.01f)] private float missileEffectScale = 0.7f;
+        [SerializeField, Range(0f, 1f)] private float phaseGhostAlpha = 0.28f;
         private SpriteRenderer missile;
         private MaterialPropertyBlock themeBlock;
         private Transform body;
@@ -49,12 +50,14 @@ namespace FourCore
             transform.localPosition = GameConfig.LogicalToWorld(state.Position, -0.08f);
             if(body!=null)
             {
-                body.gameObject.SetActive(state.BodyVisible);
+                // A phased-out body stays as a faint silhouette so its position still reads.
+                body.gameObject.SetActive(true);
                 body.localScale=originalBodyScale*(state.IsFragment?.55f:1f);
                 if(state.Traits!=EnemyTraits.None)
                 {
                     Color color=(state.Traits&EnemyTraits.Phase)!=0?StageCatalog.Color(2):
                         (state.Traits&EnemyTraits.Resonance)!=0?StageCatalog.Color(3):new Color(1f,.8f,.2f);
+                    color.a=state.BodyVisible?1f:phaseGhostAlpha;
                     themeBlock.SetColor("_BaseColor",color);themeBlock.SetColor("_Color",color);
                     foreach(var mesh in body.GetComponentsInChildren<MeshRenderer>(true))mesh.SetPropertyBlock(themeBlock);
                 }

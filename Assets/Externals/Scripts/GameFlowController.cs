@@ -115,6 +115,8 @@ namespace FourCore
                 freezeReward.onClick.AddListener(ChooseFreeze);
                 shieldReward.onClick.AddListener(ChooseShield);
                 repairReward.onClick.AddListener(ChooseRepair);
+                foreach (var card in RewardCards)
+                    if (!card.TryGetComponent(out AugmentCardHoverSound _)) card.gameObject.AddComponent<AugmentCardHoverSound>();
             }
             RestoreCanvasRootScale(titleGroup);
             RestoreCanvasRootScale(hudGroup);
@@ -152,6 +154,7 @@ namespace FourCore
             if(State!=GameFlowState.Playing)return;
             if(rewardGroup==null)throw new System.InvalidOperationException("Assign the between-stage augment selection screen.");
             State=GameFlowState.Reward;controls.SetGameplayInput(false);
+            ChipSfx.Play(ChipSfx.Sound.RewardOpen);
             ConfigureAugmentChoices();
             rewardTransition = true;
             freezeReward.interactable=shieldReward.interactable=repairReward.interactable=true;
@@ -265,7 +268,7 @@ namespace FourCore
             foreach (var text in rewardGroup.GetComponentsInChildren<TMPro.TMP_Text>(true))
             {
                 if (text.name == "Title") text.text = $"STAGE {enemies.Run.Chapter} CLEAR";
-                if (text.name == "Prompt") text.text = "증강 하나를 선택하세요";
+                if (text.name == "Prompt") text.text = "CHOOSE AN AUGMENT";
             }
         }
         private void ChooseFreeze()=>ChooseSlot(0);
@@ -278,6 +281,7 @@ namespace FourCore
         private void ChooseReward(AugmentType type, int slot)
         {
             if(State!=GameFlowState.Reward || rewardTransition || !enemies.ChooseReward(type))return;
+            ChipSfx.Play(ChipSfx.Sound.CardSelect);
             rewardTransition = true;
             rewardGroup.interactable = false;
             freezeReward.interactable = shieldReward.interactable = repairReward.interactable = false;

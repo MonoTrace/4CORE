@@ -72,10 +72,13 @@ namespace FourCore.EditorTools
             Need(controls.TryMove(Vector2Int.right), "shield undo fixture move");
             Need(manager.Pickups.TryAdd(player.Position, PickupType.PersonalShield), "shield fixture");
             manager.CollectPickup(); yield return null;
-            Need(manager.Run.PersonalShield && playerView.GetComponentsInChildren<SpawnPulse>().Length > 0, "shield spawn pulse");
-            Need(Read<LineRenderer>(presentation, "personalShield").startWidth >= .06f && Read<LineRenderer>(presentation, "shieldGlow").enabled, "thicker glowing shield");
+            // The shield item now shows a dot-art bubble and a PIXELFX gold burst (no line ring / SpawnPulse).
+            Need(manager.Run.PersonalShield && GameObject.Find("PixelFX " + PixelFx.Keys.ScoreGain) != null, "shield pickup burst");
+            yield return null;
+            Need(Read<SpriteRenderer>(presentation, "shieldRing").enabled && !Read<LineRenderer>(presentation, "personalShield").enabled, "dot shield bubble shown");
             Need(controls.TryUndo() && !manager.Run.PersonalShield, "shield undo state");
-            Need(playerView.GetComponentsInChildren<SpawnPulse>().Length == 0, "undo clears shield pulse");
+            yield return null;
+            Need(!Read<SpriteRenderer>(presentation, "shieldRing").enabled, "undo hides shield bubble");
 
             StageThemeChecks.ShowBoss(2);
             GridPosition origin = manager.Boss.Origin;

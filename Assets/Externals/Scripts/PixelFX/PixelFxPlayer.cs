@@ -14,6 +14,8 @@ namespace FourCore
 
         // Effects keep playing through the core-damage hit-stop (timeScale 0) and the game-over pause.
         public bool UseUnscaledTime { get; set; } = true;
+        // Playback rate (1 = the sheet's own fps); enemy defeats run faster so they read as a snap.
+        public float Speed { get; set; } = 1f;
         public bool IsDone => clip == null || (!clip.Loop && age >= clip.Duration);
         public string ClipKey => clip?.Key;
 
@@ -55,7 +57,7 @@ namespace FourCore
         private void Update()
         {
             if (clip == null) return;
-            age += UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            age += (UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime) * Speed;
             if (IsDone)
             {
                 spriteRenderer.sprite = null;

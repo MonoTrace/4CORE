@@ -32,6 +32,7 @@ namespace FourCore
         private const float ProgressDuration = 0.35f;
         // Dot-art shield-item bubble; the scene's line ring is kept but hidden.
         private SpriteRenderer shieldRing;
+        private FreezeBadge freezeBadge;
         public static readonly Color ShieldItemColor = new(1f, .82f, .18f);   // the shield item is yellow everywhere
         private Material shieldRingMaterial;
         private bool wasShielded;
@@ -51,6 +52,7 @@ namespace FourCore
             // Drawn over the player (sorting order 10) so the bubble reads as surrounding it.
             shieldRing = CreateShieldSprite("Personal Shield Ring", "PixelArt/PersonalShield", shieldRingMaterial, 12);
             personalShield.enabled = false;
+            freezeBadge = new FreezeBadge(freezeCount, null);
             controls.ActionNotice += ShowNotice;
             controls.ActionTaken += PlayNote;
             controls.ActionUndone+=UndoFeedback;
@@ -163,8 +165,147 @@ namespace FourCore
         }
         public void ShowNotice(string text)
         {
-            noticeText.text = text; noticeRemaining = 1.2f;
+            if (noticeSize <= 0f)
+            {
+                noticeSize = noticeText.fontSize; noticeColor = noticeText.color;
+                noticeText.OnPreRenderText += AnimateTitleMesh;
+            }
+            // The chapter title ("CHAPTER 2 - PHASE") gets its own banner look: larger, amber, held longer.
+            bool chapter = encounter != null && text == encounter.Run.StageLabel;
+            noticeText.text = text;
+            noticeText.maxVisibleCharacters = 99999;
+            noticeText.textWrappingMode = TextWrappingModes.NoWrap;   // keep "CHAPTER 3 - ARTILLERY" on one line
+            noticeText.fontSize = chapter ? noticeSize * ChapterNoticeScale : noticeSize;
+            noticeText.color = chapter ? ChapterNoticeColor : noticeColor;
+            noticeRemaining = chapter ? 2f : 1.2f;
+            titleAnimating = false;
+            // Chapter banners reveal in beats: "CHAPTER 1", then "-", then "ASSAULT".
+            chapterReveal = chapter && !encounter.Run.IsInfinite;
+            if (chapterReveal)
+            {
+                chapterParts = new[] { $"CHAPTER {encounter.Run.Chapter}", " - ", StageCatalog.Name(encounter.Run.Chapter) };
+                // The title enters the way that chapter's enemies move (see TitleSteps / AnimateTitle).
+                titleTheme = StageCatalog.Theme(encounter.Run.Chapter);
+                chapterBeat = -1;
+                chapterAge = 0f;
+                noticeRemaining = ChapterBeatSeconds * 2f + ChapterHoldSeconds + TitleSteps * TitleStepSeconds;
+                RevealChapter();
+            }
         }
+
+        private const float ChapterBeatSeconds = 0.8f;   // gap between "CHAPTER 1", "-" and the title
+        private const float ChapterHoldSeconds = 1.8f;   // how long the full banner stays
+        private const int SlideStart = 8;                // ASSAULT: the title starts this many letters to the right
+        private const int PhaseFlickers = 8;             // PHASE: ghost / solid swaps before it settles
+        private const int DropHeight = 3;                // ARTILLERY: each letter falls this many rows
+        private bool chapterReveal, titleAnimating;
+        private StageTheme titleTheme;
+        private string[] chapterParts;
+        private int chapterBeat, titleStep;
+        private float chapterAge, titleAge;
+
+        // ASSAULT marches in from the right, PHASE flickers between ghost and solid, ARTILLERY rains down.
+        private int TitleSteps => titleTheme switch
+        {
+            StageTheme.Assault => SlideStart,
+            StageTheme.Phase => PhaseFlickers,
+            _ => (chapterParts != null ? chapterParts[2].Length : 9) + DropHeight,
+        };
+        private float TitleStepSeconds => titleTheme switch
+        {
+            StageTheme.Assault => 0.075f,
+            StageTheme.Phase => 0.09f,
+            _ => 0.06f,
+        };
+
+        private void RevealChapter()
+        {
+            int beat = Mathf.Min(2, Mathf.FloorToInt(chapterAge / ChapterBeatSeconds));
+            if (beat == chapterBeat) return;
+            chapterBeat = beat;
+            // The full banner is laid out once and only its first characters are shown, so the
+            // revealed words never shift sideways.
+            int visible = 0;
+            for (int i = 0; i <= beat; i++) visible += chapterParts[i].Length;
+            noticeText.text = string.Concat(chapterParts);
+            noticeText.maxVisibleCharacters = visible;
+            if (beat == 2)
+            {
+                titleAnimating = true;
+                titleAge = 0f;
+                titleStep = 0;
+                noticeText.ForceMeshUpdate();
+                ChipSfx.Play(ChipSfx.Sound.CardHover, 0.6f, 0.84f);
+                return;
+            }
+            ChipSfx.Play(ChipSfx.Sound.CardHover);
+        }
+
+        // Advances the title one coarse step at a time: a tick per step, the confirm on the last one.
+        private void AnimateTitle()
+        {
+            if (!titleAnimating) return;
+            titleAge += Time.unscaledDeltaTime;
+            int step = Mathf.Min(TitleSteps, Mathf.FloorToInt(titleAge / TitleStepSeconds));
+            if (step == titleStep) return;
+            titleStep = step;
+            if (step >= TitleSteps)
+            {
+                titleAnimating = false;
+                ChipSfx.Play(ChipSfx.Sound.CardSelect, 0.6f);
+            }
+            else if (titleTheme != StageTheme.Artillery || step >= DropHeight)   // artillery ticks on each landing
+                ChipSfx.Play(ChipSfx.Sound.CardHover, 0.45f, titleTheme == StageTheme.Phase ? 1.12f : 0.84f);
+            noticeText.ForceMeshUpdate();   // rebuild so AnimateTitleMesh applies the new step
+        }
+
+        // Runs as TMP builds the banner mesh, so the effect survives every regeneration (fades etc.).
+        private void AnimateTitleMesh(TMP_TextInfo info)
+        {
+            if (!titleAnimating || chapterParts == null) return;
+            int start = chapterParts[0].Length + chapterParts[1].Length;
+            float em = noticeText.fontSize;   // Press Start 2P is monospaced: one letter = 1 em
+            for (int i = start; i < info.characterCount; i++)
+            {
+                TMP_CharacterInfo character = info.characterInfo[i];
+                if (!character.isVisible) continue;
+                int letter = i - start;
+                Vector3 offset = Vector3.zero;
+                float alpha = 1f;
+                bool flash = false;
+                switch (titleTheme)
+                {
+                    case StageTheme.Assault:
+                        offset.x = (SlideStart - titleStep) * em;
+                        break;
+                    case StageTheme.Phase:
+                        // Like the phase enemies: alternate letters are ghosts, knocked half a letter diagonally.
+                        if ((letter + titleStep) % 2 == 1) { alpha = 0.28f; offset = new Vector3(0.25f, 0.25f, 0f) * em; }
+                        break;
+                    default:
+                        // Each letter is fired in turn, falls DropHeight rows and flashes on impact.
+                        int height = letter + DropHeight - titleStep;
+                        if (height > DropHeight) alpha = 0f;
+                        else if (height > 0) offset.y = height * em;
+                        else flash = height == 0;
+                        break;
+                }
+                int m = character.materialReferenceIndex, v0 = character.vertexIndex;
+                Vector3[] vertices = info.meshInfo[m].vertices;
+                Color32[] colors = info.meshInfo[m].colors32;
+                for (int v = 0; v < 4; v++)
+                {
+                    vertices[v0 + v] += offset;
+                    Color32 color = flash ? new Color32(255, 250, 230, colors[v0 + v].a) : colors[v0 + v];
+                    color.a = (byte)(color.a * alpha);
+                    colors[v0 + v] = color;
+                }
+            }
+        }
+        private static readonly Color ChapterNoticeColor = new(1f, 0.72f, 0.16f, 1f);   // between orange and yellow
+        private const float ChapterNoticeScale = 1.45f;
+        private float noticeSize;
+        private Color noticeColor;
         private void Hit() { hitRemaining = 0.2f; ShowNotice("HIT"); }
         private void PickupFeedback(PickupType type)
         {
@@ -187,6 +328,12 @@ namespace FourCore
                 ShowNotice(encounter.Run.StageLabel);
             wasPlaying = controls.GameplayInputEnabled;
             noticeRemaining = Mathf.Max(0f,noticeRemaining-Time.unscaledDeltaTime);
+            if (chapterReveal && noticeRemaining > 0f && controls.GameplayInputEnabled)
+            {
+                chapterAge += Time.unscaledDeltaTime;
+                RevealChapter();
+                AnimateTitle();
+            }
             noticeText.gameObject.SetActive(controls.GameplayInputEnabled && noticeRemaining > 0f);
             if (noticeRemaining > 0f) noticeText.alpha = Mathf.Min(1f,noticeRemaining*4f);
             bool frozen = encounter.Run.FreezeMoves > 0;
@@ -199,9 +346,7 @@ namespace FourCore
             freezeAlpha=Mathf.MoveTowards(freezeAlpha,frozen ? .12f : 0f,Time.unscaledDeltaTime*.8f);
             freezeMaterial.SetFloat("_Radius",Mathf.SmoothStep(0f,2.5f,freezeAge/.35f));
             freezeMaterial.SetFloat("_Aspect",Camera.main.aspect);
-            freezeCount.gameObject.SetActive(frozen && controls.GameplayInputEnabled);
-            freezeCount.text = encounter.Run.FreezeMoves.ToString();
-            freezeCount.transform.position = player.position + new Vector3(0f,0f,-0.3f);
+            freezeBadge.Update(frozen && controls.GameplayInputEnabled, encounter.Run.FreezeMoves, player.position);
             freezeTint.color = new Color(0.38f,0.1f,0.7f,freezeAlpha);
             UpdateProgress();
             bool shielded = encounter.Run.PersonalShield;
@@ -262,6 +407,8 @@ namespace FourCore
             if (encounter != null) encounter.PickupCollected -= PickupFeedback;
             if (shieldRing != null) Destroy(shieldRing.gameObject);
             if (shieldRingMaterial != null) Destroy(shieldRingMaterial);
+            freezeBadge?.Destroy();
+            if (noticeText != null) noticeText.OnPreRenderText -= AnimateTitleMesh;
             if (controls != null) { controls.ActionNotice -= ShowNotice; controls.ActionTaken -= PlayNote;controls.ActionUndone-=UndoFeedback; }
             if (notes != null) foreach (AudioClip note in notes) if (note != null) Destroy(note);
             if(undoClip!=null)Destroy(undoClip);

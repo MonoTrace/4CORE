@@ -61,7 +61,7 @@ namespace FourCore.EditorTools
             if(flowConfig.FindProperty("rewardGroup").objectReferenceValue==null)
             {
                 GameObject reward=CanvasRoot("RewardScreen",290);
-                Label(reward.transform,"Title","STAGE CLEAR",58,0,270,1000,90,font).fontStyle=FontStyles.Bold;
+                Label(reward.transform,"Title","CHAPTER CLEAR",58,0,270,1000,90,font).fontStyle=FontStyles.Bold;
                 Label(reward.transform,"Prompt","CHOOSE AN AUGMENT",28,0,175,1400,65,font);
                 UnityEngine.UI.Button freeze=Button(reward.transform,"FreezeReward","TIME STOP +2",-470,15,font);
                 UnityEngine.UI.Button shield=Button(reward.transform,"ShieldReward","SHIELD ENERGY +1",0,15,font);

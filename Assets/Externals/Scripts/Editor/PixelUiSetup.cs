@@ -51,7 +51,7 @@ namespace FourCore.EditorTools
             TMP_FontAsset pixelFont = GetFontAsset();
             SetDefaultFont(pixelFont);
 
-            foreach (TMP_Text text in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (TMP_Text text in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
             {
                 Undo.RecordObject(text, "Pixel font");
                 Convert(text, pixelFont);

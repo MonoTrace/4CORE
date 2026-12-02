@@ -25,6 +25,15 @@ namespace FourCore
         public void SetEncounter(EnemyManager encounter) => this.encounter = encounter;
         public bool GameplayInputEnabled { get; private set; } = true;
         public bool PresentationInputLocked { get; private set; }
+        // Set by the pause menu. Kept apart from GameplayInputEnabled so resuming doesn't replay
+        // the "input just came back" presentation (stage notice, etc.).
+        public bool Paused
+        {
+            get => paused;
+            set { if (paused && !value) resumedFrame = Time.frameCount; paused = value; }
+        }
+        private bool paused;
+        private int resumedFrame = -1;   // the key that closed the pause menu must not also act in play
         public void SetPresentationInputLock(bool locked) => PresentationInputLocked = locked;
 
         public void SetGameplayInput(bool enabled)
@@ -74,6 +83,7 @@ namespace FourCore
         private void Update()
         {
             if (!GameplayInputEnabled) return;
+            if (Paused || Time.frameCount == resumedFrame) { ResetHeldInput(); return; }
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
             {

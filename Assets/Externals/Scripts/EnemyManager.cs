@@ -30,6 +30,7 @@ namespace FourCore
         private PlayerEnergyState playerEnergyState;
         private ShieldState shieldState;
         private ShieldView shieldView;
+        private const int ItemDropPercent = 20;          // chance (%) that a defeated enemy drops an item
         private TurnManager turnManager;
         private ScoreState scoreState;
         private ScorePopup scorePopupPrefab;
@@ -313,7 +314,7 @@ namespace FourCore
                 }
                 if (HasShield(destination))
                 {
-                    PlayEffect(PixelFx.Keys.ShieldBreak, destination);
+                    shieldView.ShowBreak(destination);   // dot-art shield burst (DotBurst)
                     ResolveBodyShield(enemy, destination);
                     continue;
                 }
@@ -359,7 +360,8 @@ namespace FourCore
                 if (!enemies.Remove(enemy)) continue;
                 if (GameConfig.IsInsideLogical(enemy.State.Position))
                 {
-                    ShowDeathParticles(enemy.State.Position, enemy.State.IsFragment ? 10 : 20);
+                    // Same dot burst as a core break, in the enemy's own colour.
+                    DotBurst.CoreBreak(transform.TransformPoint(GameConfig.LogicalToWorld(enemy.State.Position, -.35f)), enemy.View.BodyColor);
                     PlayDeathSound();
                 }
                 if(enemy.State.CountsTowardStage)Run.ResolvedEnemy();
@@ -373,7 +375,6 @@ namespace FourCore
         {
             DamagePlayer();
             removedEnemies.Add(enemy);
-            PlayEffect(PixelFx.Keys.EnemyDefeat(enemy.State.Type), enemy.State.Position, scale: 0.8f);
             if((enemy.State.Traits&EnemyTraits.Split)!=0)
             {pendingFragments.Add(enemy.State.Position);pendingFragments.Add(enemy.State.Position);}
         }
@@ -406,9 +407,9 @@ namespace FourCore
             shieldView.Apply(shieldState);
         }
 
-        private void PlayEffect(string key, GridPosition position, float angle = 0f, float scale = 1f)
+        private void PlayEffect(string key, GridPosition position, float angle = 0f, float scale = 1f, float speed = 1f)
         {
-            PixelFx.Play(key, transform, GameConfig.LogicalToWorld(position, -0.35f), angle, scale);
+            PixelFx.Play(key, transform, GameConfig.LogicalToWorld(position, -0.35f), angle, scale, speed: speed);
         }
 
         private void DamageEnemy(EnemyRuntime enemy, GridPosition position)
@@ -418,10 +419,9 @@ namespace FourCore
             removedEnemies.Add(enemy);
             if((enemy.State.Traits&EnemyTraits.Split)!=0)
             {pendingFragments.Add(position);pendingFragments.Add(position);}
-            PlayEffect(PixelFx.Keys.EnemyDefeat(enemy.State.Type), position);
             int coreCount = coreState.AliveCount;
             long awarded = scoreState.AddEnemyDefeat(enemy.State.BaseScore, coreCount);
-            if (Random.Range(0,100) < 33 && !coreState.Occupies(position) && !Portals.IsEndpoint(position))
+            if (Random.Range(0,100) < ItemDropPercent && !coreState.Occupies(position) && !Portals.IsEndpoint(position))
             {
                 PickupType type = (PickupType)(Run.NextDrop % 3);
                 if (Pickups.TryAdd(position,type)) { Run.TakeNextDrop(); pickupView?.Apply(); }
@@ -460,8 +460,8 @@ namespace FourCore
             if (!GameConfig.IsInsideLogical(next)) { state.StopMissile(); return; }
             if (ConsumeShield(next))
             {
-                // The energy dome faces back along the incoming missile.
-                PlayEffect(PixelFx.Keys.MissileReflect, next, PixelFx.Angle(-state.MissileDirection));
+                // Dot-art spark in the reflected shot's colour.
+                DotBurst.ShieldBreak(transform.TransformPoint(GameConfig.LogicalToWorld(next, -.35f)), EnemyView.ReflectedMissileColor);
                 state.ReflectMissile(next);
                 return;
             }
@@ -567,6 +567,7 @@ namespace FourCore
                     if (!GameConfig.IsInsideLogical(next)) { missile.Active = false; continue; }
                     if (ConsumeShield(next))
                     {
+                        ChipSfx.Play(ChipSfx.Sound.BossShieldHit, 0.7f);
                         missile.Position = next; missile.Direction = -missile.Direction; missile.Reflected = true; continue;
                     }
                     if (missile.Reflected && Boss.TryDamage(next)) { missile.Active = false; continue; }
@@ -638,6 +639,7 @@ namespace FourCore
                     cell=cell.Offset(beam.Direction);if(!GameConfig.IsInsideLogical(cell))break;
                     if(ConsumeShield(cell))
                     {
+                        if(beam.BossCell>=0)ChipSfx.Play(ChipSfx.Sound.BossShieldHit, 0.8f);   // boss beams only
                         if(beam.BossCell>=0&&Boss.Active)Boss.TryDamage(Boss.Cell(beam.BossCell));
                         Run.Announce("RESONANCE BLOCKED");break;
                     }
@@ -699,6 +701,7 @@ namespace FourCore
                 GridPosition cell=Boss.CellAt(next,i);
                 if(ConsumeShield(cell))
                 {
+                    if(!blocked)ChipSfx.Play(ChipSfx.Sound.BossShieldHit);   // once per charge, even if several cells hit
                     Boss.TryDamage(Boss.Cell(i));blocked=true;
                 }
                 if(cell.Equals(playerState.Position)){DamagePlayer();blocked=true;}

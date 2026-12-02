@@ -307,18 +307,15 @@ MonoBehaviour:
   - {fileID: 8482596463128469331}
   coreColor: {r: 1, g: 0.1, b: 0.15, a: 0.38}
   playerColor: {r: 0.05, g: 0.65, b: 1, a: 0.38}
-  waveAmplitude: 0.075
-  waveCycles: 2.25
-  waveSpeed: 1.8
-  secondaryWaveAmplitude: 0.022
   zoomInDuration: 0.08
   damageBlinkInterval: 0.04
   breakFadeDuration: 0.04
   zoomOutDuration: 0.08
   reconnectDuration: 0.5
-  beamClip: core-link
-  beamWidth: 0.34
-  beamAlpha: 1
+  pulseStepSeconds: 0.07
+  pulseSpacing: 6
+  coreHalfSize: 0.41666666
+  playerRadius: 0.41666666
 --- !u!1 &2370816833974070106
 GameObject:
   m_ObjectHideFlags: 0

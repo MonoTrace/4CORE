@@ -68,6 +68,11 @@ namespace FourCore
             Transform parent = transform.parent;
             Vector3 position = cells[index].transform.position;
             position.z = -0.35f;
+            if (key == PixelFx.Keys.CoreBreak)
+            {
+                DotBurst.CoreBreak(position);   // dot-art burst instead of the hi-res plasma sheet
+                return;
+            }
             PixelFx.Play(key, parent, parent != null ? parent.InverseTransformPoint(position) : position, 0f, scale);
         }
     }

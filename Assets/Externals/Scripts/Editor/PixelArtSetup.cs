@@ -65,6 +65,11 @@ namespace FourCore.EditorTools
             Save("GridTile", DrawGridTile(), GridFolder, repeat: true);
             // Loaded at runtime by RunPresentation for the shield-item bubble around the player.
             Save("PersonalShield", DrawBubble(), GridFolder);
+            // Loaded at runtime by PixelMenuButton for title / game-over button highlights.
+            Save("MenuFrame", DrawMenuFrame(), GridFolder, border: 5);
+            // Loaded at runtime by FreezeBadge (the remaining time-stop moves next to the player).
+            Save("FreezeBadge", Map(FreezeBadgePlate, keepEdges: true), GridFolder, border: 2);
+            Save("HourglassIcon", Map(Hourglass, keepEdges: true), GridFolder);
             // The earlier aura assets were dropped; remove them if a previous run created them.
             foreach (string old in new[] { $"{ArtFolder}/ShieldGlow.png", $"{GridFolder}/PersonalShieldGlow.png", $"{MaterialFolder}/ShieldGlow.mat" })
                 if (AssetDatabase.LoadMainAssetAtPath(old) != null) AssetDatabase.DeleteAsset(old);
@@ -358,10 +363,50 @@ namespace FourCore.EditorTools
             return c;
         }
 
-        private static PixelCanvas Map(string[] rows)
+        // Menu button highlight, 9-sliced (5 px borders): bright corner brackets only, no panel fill.
+        // Drawn by PixelMenuButton through the default UI shader, so R is used directly as grey.
+        private static PixelCanvas DrawMenuFrame() => Map(new[]
+        {
+            "wwhh....hhww",
+            "w..........h",
+            "h..........h",
+            "h..........d",
+            "............",
+            "............",
+            "............",
+            "............",
+            "h..........d",
+            "h..........d",
+            "h..........d",
+            "hhdd....ddkd",
+        }, keepEdges: true);
+
+        // Dark plate with a lit rim and shaded bottom; 9-sliced with 2 px borders so it fits 1 or 2 digits.
+        private static readonly string[] FreezeBadgePlate =
+        {
+            ".hhhhhh.",
+            "hkkkkkkl",
+            "lkkkkkkl",
+            "lkkkkkkl",
+            "lkkkkkkl",
+            "lkkkkkkl",
+            "lkkkkkkd",
+            ".dddddd.",
+        };
+
+        private static readonly string[] Hourglass =
+        {
+            "wwwww",
+            ".hlh.",
+            "..h..",
+            ".hlh.",
+            "wwwww",
+        };
+
+        private static PixelCanvas Map(string[] rows, bool keepEdges = false)
         {
             int n = rows.Length;
-            PixelCanvas c = new(n);
+            PixelCanvas c = new(n, keepEdges);
             for (int r = 0; r < n; r++)
             {
                 if (rows[r].Length != n) throw new InvalidOperationException($"Dot map row {r} is {rows[r].Length} wide, expected {n}.");
@@ -376,7 +421,7 @@ namespace FourCore.EditorTools
 
         // ---------- Asset plumbing ----------
 
-        private static Texture2D Save(string name, PixelCanvas canvas, string folder = ArtFolder, bool repeat = false)
+        private static Texture2D Save(string name, PixelCanvas canvas, string folder = ArtFolder, bool repeat = false, int border = 0)
         {
             string path = $"{folder}/{name}.png";
             Texture2D texture = canvas.ToTexture();
@@ -388,6 +433,7 @@ namespace FourCore.EditorTools
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = PixelsPerUnit;
             importer.spritePivot = new Vector2(0.5f, 0.5f);
+            importer.spriteBorder = new Vector4(border, border, border, border);   // 9-slice for UI frames
             TextureImporterSettings settings = new();
             importer.ReadTextureSettings(settings);
             settings.spriteMeshType = SpriteMeshType.FullRect;

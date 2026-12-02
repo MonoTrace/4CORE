@@ -83,36 +83,17 @@ namespace FourCore
             line.startWidth = line.endWidth = width; line.sortingOrder = 18;
             return line;
         }
+        // Dot-art bursts (DotBurst) in place of the old smooth line rings and shards; they use their
+        // own seeded randomness, so gameplay randomness is untouched.
         public void ShowBlast(IReadOnlyList<GridPosition> positions)
         {
             foreach (GridPosition p in positions)
-            {
-                LineRenderer line = NewLine("Barrier explosion", .08f);
-                line.transform.localPosition = GameConfig.LogicalToWorld(p, -.3f);
-                line.loop = true; line.positionCount = 32; blasts.Add((line, Time.unscaledTime));
-            }
+                DotBurst.Blast(transform.TransformPoint(GameConfig.LogicalToWorld(p, -.3f)));
         }
         public void ShowBreak(GridPosition position)
         {
             Color tint = run?.PrimaryAugment != null ? AugmentCatalog.Color(run.PrimaryAugment.Value) : new Color(.3f, .7f, 1f);
-            Vector3 center = GameConfig.LogicalToWorld(position, -.32f);
-            // Eight pieces of the barrier rim fly apart without consuming gameplay randomness.
-            for (int i = 0; i < 8; i++)
-            {
-                float angle = i * Mathf.PI / 4f;
-                Vector3 direction = new(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
-                var line = NewLine("Shield shard", .065f);
-                line.positionCount = 3; line.numCapVertices = 2;
-                line.SetPosition(0, new Vector3(-.12f, -.04f, 0f));
-                line.SetPosition(1, new Vector3(0f, .06f, 0f));
-                line.SetPosition(2, new Vector3(.12f, .02f, 0f));
-                Vector3 origin = center + direction * .3f;
-                line.transform.localPosition = origin;
-                line.transform.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
-                line.startColor = line.endColor = Color.white;
-                shards.Add((line, origin, direction * (1.7f + i % 3 * .35f), angle * Mathf.Rad2Deg,
-                    i % 2 == 0 ? 230f : -230f, Time.unscaledTime, tint));
-            }
+            DotBurst.ShieldBreak(transform.TransformPoint(GameConfig.LogicalToWorld(position, -.32f)), tint);
         }
         // Energy glow on the tile itself (no aura): a white flash when the shield goes down,
         // then a bright pulse in coarse dot-art steps.

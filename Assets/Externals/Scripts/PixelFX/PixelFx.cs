@@ -24,7 +24,7 @@ namespace FourCore
 
         // Spawns a one-shot at a local position under parent (or world position when parent is null).
         public static PixelFxPlayer Play(string key, Transform parent, Vector3 localPosition,
-            float angle = 0f, float scale = 1f, int sortingOrder = DefaultSortingOrder)
+            float angle = 0f, float scale = 1f, int sortingOrder = DefaultSortingOrder, float speed = 1f)
         {
             if (!PixelFxClip.Exists(key)) return null;
             GameObject go = new($"PixelFX {key}");
@@ -34,7 +34,9 @@ namespace FourCore
             go.transform.localScale = Vector3.one * scale;
             SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
             renderer.sortingOrder = sortingOrder;
-            return PixelFxPlayer.Attach(renderer, key, destroyWhenDone: true);
+            PixelFxPlayer player = PixelFxPlayer.Attach(renderer, key, destroyWhenDone: true);
+            player.Speed = speed;
+            return player;
         }
 
         public static float Angle(Vector2Int direction) => Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;

@@ -8,33 +8,40 @@ namespace FourCore
         [SerializeField] private EnemyPathView pathView;
         [SerializeField] private EnemyPathView missilePathView;
         [SerializeField] private SpriteRenderer missilePrefab;
-        [SerializeField, Min(0.01f)] private float missileEffectScale = 0.7f;
-        [SerializeField, Range(0f, 1f)] private float phaseGhostAlpha = 0.28f;
-        private SpriteRenderer missile;
+        public static readonly Color MissileColor = new(1f, 0.15f, 0.85f), ReflectedMissileColor = new(0.05f, 0.65f, 1f);
+        private const float VanishFlash = 0.08f, BlinkStep = 0.05f, VanishBlinks = 6, AppearBlinks = 4;
+        private bool? bodyShown;
+        private bool phasing, hasTraitColor;
+        private float phaseAge;
+        private Color traitColor = Color.white;
+        private DotMissile missile;
         private MaterialPropertyBlock themeBlock;
         private Transform body;
         private Vector3 originalBodyScale;
         [SerializeField] private LineRenderer armorOutline;
-        private PixelFxPlayer missileFx;
         public EnemyType Type => enemyType;
+
+        // The colour the body is drawn in: the stage trait colour, else the type's material tint.
+        public Color BodyColor
+        {
+            get
+            {
+                if (hasTraitColor) return traitColor;
+                Transform visual = body != null ? body : transform.Find("Visual");
+                Renderer renderer = visual != null ? visual.GetComponentInChildren<Renderer>(true) : null;
+                Material material = renderer != null ? renderer.sharedMaterial : null;
+                if (material == null) return Color.white;
+                return material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : material.color;
+            }
+        }
 
         public void Initialize(EnemyState state)
         {
             body=transform.Find("Visual");
             if(body!=null)originalBodyScale=body.localScale;
             themeBlock=new MaterialPropertyBlock();
-            if (missilePrefab != null)
-            {
-                missile = Instantiate(missilePrefab, transform, false);
-                missile.name = "Missile";
-                missile.sortingOrder = 9;
-                missileFx = PixelFxPlayer.Attach(missile, PixelFx.Keys.Missile, destroyWhenDone: false);
-                missile.color = Color.white;
-                // The PIXELFX plasma shot is drawn pointing right, centred on its glowing head.
-                missile.transform.localScale = missileFx.ClipKey != null
-                    ? Vector3.one * missileEffectScale
-                    : new Vector3(0.18f, 0.42f, 1f);
-            }
+            // The prefab marks missile shooters; the shot itself is drawn in dot art (DotMissile).
+            if (missilePrefab != null) missile = DotMissile.Create(transform, "Missile", 9);
             Apply(state);
         }
 
@@ -50,17 +57,15 @@ namespace FourCore
             transform.localPosition = GameConfig.LogicalToWorld(state.Position, -0.08f);
             if(body!=null)
             {
-                // A phased-out body stays as a faint silhouette so its position still reads.
-                body.gameObject.SetActive(true);
                 body.localScale=originalBodyScale*(state.IsFragment?.55f:1f);
-                if(state.Traits!=EnemyTraits.None)
-                {
-                    Color color=(state.Traits&EnemyTraits.Phase)!=0?StageCatalog.Color(2):
+                hasTraitColor=state.Traits!=EnemyTraits.None;
+                if(hasTraitColor)
+                    traitColor=(state.Traits&EnemyTraits.Phase)!=0?StageCatalog.Color(2):
                         (state.Traits&EnemyTraits.Resonance)!=0?StageCatalog.Color(3):new Color(1f,.8f,.2f);
-                    color.a=state.BodyVisible?1f:phaseGhostAlpha;
-                    themeBlock.SetColor("_BaseColor",color);themeBlock.SetColor("_Color",color);
-                    foreach(var mesh in body.GetComponentsInChildren<MeshRenderer>(true))mesh.SetPropertyBlock(themeBlock);
-                }
+                // Phase enemies vanish completely; the switch is announced (flash + blink) by UpdateBody.
+                if(bodyShown.HasValue&&bodyShown.Value!=state.BodyVisible){phaseAge=0f;phasing=true;}
+                bodyShown=state.BodyVisible;
+                UpdateBody();
             }
             if(armorOutline!=null)armorOutline.enabled=state.Life>1&&state.BodyVisible;
             if (state.Type != EnemyType.Missile) return;
@@ -72,15 +77,44 @@ namespace FourCore
             missile.gameObject.SetActive(state.MissileActive);
             if (!state.MissileActive) return;
             missile.transform.localPosition = GameConfig.LogicalToWorld(state.MissilePosition, -0.18f) - transform.localPosition;
-            float angle = Mathf.Atan2(state.MissileDirection.y, state.MissileDirection.x) * Mathf.Rad2Deg;
-            if (missileFx != null && missileFx.ClipKey != null)
+            missile.Face(state.MissileDirection);
+            missile.Tint = state.MissileReflected ? ReflectedMissileColor : MissileColor;
+        }
+
+        private void Update()
+        {
+            if (!phasing || body == null) return;
+            phaseAge += Time.unscaledDeltaTime;
+            UpdateBody();
+        }
+
+        // Vanish: a bright flash, then blinks out. Appear: flickers back in. Otherwise plain on/off.
+        private void UpdateBody()
+        {
+            bool shown = bodyShown ?? true;
+            bool active = shown;
+            Color color = traitColor;
+            if (phasing)
             {
-                missile.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
-                missileFx.Play(state.MissileReflected ? PixelFx.Keys.MissileReflected : PixelFx.Keys.Missile, restart: false);
-                return;
+                float blinkAge = phaseAge - (shown ? 0f : VanishFlash);
+                float blinks = shown ? AppearBlinks : VanishBlinks;
+                if (!shown && phaseAge < VanishFlash)
+                {
+                    active = true;
+                    color = Color.Lerp(traitColor, Color.white, 0.75f);   // the flash Bloom picks up
+                }
+                else if (blinkAge < blinks * BlinkStep)
+                {
+                    active = Mathf.FloorToInt(blinkAge / BlinkStep) % 2 == 0;
+                    if (shown) color = Color.Lerp(traitColor, Color.white, 0.4f);
+                }
+                else phasing = false;
             }
-            missile.transform.localRotation = Quaternion.Euler(0f, 0f, angle - 90f);
-            missile.color = state.MissileReflected ? new Color(0.05f, 0.65f, 1f) : new Color(1f, 0.15f, 0.85f);
+            body.gameObject.SetActive(active);
+            if (!hasTraitColor) return;
+            color.a = 1f;
+            themeBlock.SetColor("_BaseColor", color); themeBlock.SetColor("_Color", color);
+            foreach (var mesh in body.GetComponentsInChildren<MeshRenderer>(true)) mesh.SetPropertyBlock(themeBlock);
         }
     }
 }

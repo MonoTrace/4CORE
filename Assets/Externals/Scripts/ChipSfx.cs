@@ -7,13 +7,16 @@ namespace FourCore
     // Like the rest of 4CORE's audio there are no sound files; clips are built once and cached.
     public static class ChipSfx
     {
-        public enum Sound { RewardOpen, CardHover, CardSelect }
+        public enum Sound { RewardOpen, CardHover, CardSelect, PauseOpen, PauseClose, BossShieldHit }
 
         private const int Rate = 44100;
-        private static readonly Dictionary<Sound, AudioClip> Clips = new();
+        private static readonly Dictionary<(Sound, int), AudioClip> Clips = new();
         private static AudioSource source;
+        private static float renderPitch = 1f;
 
-        public static void Play(Sound sound, float volume = 1f)
+        // pitch scales every note's frequency (0.84 is about three semitones down). Each pitch gets its own
+        // rendered clip, so overlapping one-shots never retune each other the way AudioSource.pitch would.
+        public static void Play(Sound sound, float volume = 1f, float pitch = 1f)
         {
             if (source == null)
             {
@@ -24,8 +27,13 @@ namespace FourCore
                 source.spatialBlend = 0f;
                 source.ignoreListenerPause = true;
             }
-            if (!Clips.TryGetValue(sound, out AudioClip clip) || clip == null)
-                Clips[sound] = clip = Build(sound);
+            var key = (sound, Mathf.RoundToInt(Mathf.Max(0.1f, pitch) * 100f));
+            if (!Clips.TryGetValue(key, out AudioClip clip) || clip == null)
+            {
+                renderPitch = key.Item2 / 100f;
+                Clips[key] = clip = Build(sound);
+                renderPitch = 1f;
+            }
             source.PlayOneShot(clip, volume);
         }
 
@@ -44,6 +52,14 @@ namespace FourCore
             {
                 N(0.00f, 0.07f, 79, 0.25f), N(0.06f, 0.2f, 91, 0.25f), N(0.06f, 0.2f, 67, 0.5f, 0.5f),
             }, noise: 0.06f),
+            // Falling pair for pause, rising pair for resume.
+            Sound.PauseOpen => Render("Chip pause", 0.2f, 0.26f, new[] { N(0f, 0.08f, 84, 0.25f), N(0.08f, 0.12f, 76, 0.25f) }),
+            Sound.PauseClose => Render("Chip resume", 0.2f, 0.26f, new[] { N(0f, 0.08f, 76, 0.25f), N(0.08f, 0.12f, 84, 0.25f) }),
+            // A boss slams into a placed shield: a heavy low clang falling a fifth, with a crunchy noise hit.
+            Sound.BossShieldHit => Render("Chip boss shield hit", 0.42f, 0.42f, new[]
+            {
+                N(0.00f, 0.10f, 50, 0.5f), N(0.00f, 0.10f, 62, 0.25f, 0.5f), N(0.08f, 0.3f, 43, 0.5f), N(0.08f, 0.22f, 74, 0.125f, 0.3f),
+            }, noise: 0.14f),
             _ => null
         };
 
@@ -68,7 +84,7 @@ namespace FourCore
                 for (int i = 0; i < length && start + i < frames; i++)
                 {
                     float t = i / (float)Rate;
-                    float phase = t * note.Frequency % 1f;
+                    float phase = t * note.Frequency * renderPitch % 1f;
                     float pulse = phase < note.Duty ? 1f : -1f;
                     // Fast attack, stepped decay: chip envelopes move in coarse volume steps.
                     float envelope = Mathf.Min(1f, t / 0.003f) * Mathf.Floor(Mathf.Pow(1f - i / (float)length, 1.6f) * 8f) / 8f;

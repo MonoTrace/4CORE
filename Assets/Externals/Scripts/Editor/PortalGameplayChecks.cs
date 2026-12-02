@@ -74,7 +74,7 @@ namespace FourCore.EditorTools
             Reset(new EnemyState(EnemyType.Straight,new GridPosition(9,7),Vector2Int.left,0));
             Set(manager.Run,"<NextDrop>k__BackingField",3);
             shields.TryAdd(new GridPosition(8,7));energy.TrySpend();shieldView.Apply(shields);
-            int seed=0;for(;seed<100;seed++){UnityEngine.Random.InitState(seed);if(UnityEngine.Random.Range(0,100)<33)break;}
+            int seed=0;for(;seed<100;seed++){UnityEngine.Random.InitState(seed);if(UnityEngine.Random.Range(0,100)<20)break;}
             UnityEngine.Random.InitState(seed);controls.TryWait();
             Need(manager.Pickups.Items.Count==1&&manager.Pickups.Items[0].Type==PickupType.TimeFreeze&&manager.Portals.Kits==0,"ordinary enemy drops never grant portals");
             RunState cycle=new();for(int i=0;i<12;i++)Need(cycle.TakeNextDrop()==(PickupType)(i%3),"only three basic pickups rotate");

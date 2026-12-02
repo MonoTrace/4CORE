@@ -2,137 +2,161 @@ using UnityEngine;
 
 namespace FourCore
 {
-    // Resolution-independent card frame and emblems, drawn directly by the UI canvas.
+    // Augment card frame and emblem in the game's dot art, drawn directly by the UI canvas: everything is
+    // whole dots on a grid (notched corners, 1-dot border, header band, dotted divider), the emblem is a
+    // 15x15 dot map per augment, and hover lights the card in coarse steps with corner brackets outside,
+    // like the menu buttons.
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class AugmentCardArtwork : UnityEngine.UI.MaskableGraphic
     {
+        private const float Dot = 6f;         // frame dot size in UI px
+        private const float IconDot = 8f;     // emblem dot size
+        private const float IconY = 109f;     // emblem centre above the card centre (matches the text layout)
+        private const float DividerY = -80f;  // between the name and the description
+        private static readonly Color Body = new(0.025f, 0.035f, 0.065f, 1f);
+
         [SerializeField] private AugmentType augment;
         [SerializeField] private Color accent = new(1f, 0.78f, 0.36f);
         private float emphasis;
+        private int emphasisStep = -1;
+
         public void Configure(AugmentType type, Color tint) { augment = type; accent = tint; SetVerticesDirty(); }
+
         public void SetEmphasis(float value)
         {
-            if (Mathf.Abs(value - emphasis) < .001f) return;
-            emphasis = value; SetVerticesDirty();
+            emphasis = value;
+            int step = Mathf.FloorToInt(Mathf.Clamp01(value) * 3f + 0.001f);   // 0..3: lights up in steps
+            if (step == emphasisStep) return;
+            emphasisStep = step;
+            SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(UnityEngine.UI.VertexHelper mesh)
         {
             mesh.Clear();
             Rect r = GetPixelAdjustedRect();
-            float w = r.width, h = r.height;
-            Vector2 center = r.center;
-            Color luminous = Color.Lerp(accent, Color.white, .25f);
-            Polygon(mesh, Bevel(center, w, h, 10), new Color(.025f, .035f, .065f, 1f));
-            Ring(mesh, center, w, h, 10, 1.5f + emphasis, Tint(luminous, .45f + emphasis * .55f));
-            // One accent edge and one emblem keep the choice readable at a glance.
-            Line(mesh, center + new Vector2(-w / 2 + 22, h / 2 - 2),
-                center + new Vector2(w / 2 - 22, h / 2 - 2), 3f, luminous);
-            Vector2 icon = center + new Vector2(0, 109);
-            Halo(mesh, icon, 62, Tint(accent, .08f + emphasis * .12f));
-            DrawEmblem(mesh, icon, luminous);
+            float e = Mathf.Max(0, emphasisStep) / 3f;
+            float w = Mathf.Floor(r.width / Dot) * Dot, h = Mathf.Floor(r.height / Dot) * Dot;
+            float x = Mathf.Round(r.center.x - w * 0.5f), y = Mathf.Round(r.center.y - h * 0.5f);
+            Vector2 center = new(x + w * 0.5f, y + h * 0.5f);
+            Color bright = Color.Lerp(accent, Color.white, 0.35f);
+
+            // Body with 1-dot notched corners.
+            Rect(mesh, x + Dot, y, w - 2 * Dot, h, Body);
+            Rect(mesh, x, y + Dot, Dot, h - 2 * Dot, Body);
+            Rect(mesh, x + w - Dot, y + Dot, Dot, h - 2 * Dot, Body);
+
+            // 1-dot border; the corners touch diagonally, which reads as a pixel-rounded corner.
+            Color border = Tint(accent, 0.45f + 0.55f * e);
+            Rect(mesh, x + Dot, y + h - Dot, w - 2 * Dot, Dot, border);
+            Rect(mesh, x + Dot, y, w - 2 * Dot, Dot, border);
+            Rect(mesh, x, y + Dot, Dot, h - 2 * Dot, border);
+            Rect(mesh, x + w - Dot, y + Dot, Dot, h - 2 * Dot, border);
+
+            // Header band under the top border with a dotted underline (the category sits in it).
+            float bandTop = y + h - Dot;
+            Rect(mesh, x + Dot, bandTop - 11 * Dot, w - 2 * Dot, 11 * Dot, Tint(accent, 0.1f + 0.08f * e));
+            DottedRow(mesh, x + 2 * Dot, bandTop - 12 * Dot, w - 4 * Dot, Tint(accent, 0.55f));
+
+            // Dotted divider between the name and the description.
+            DottedRow(mesh, x + 4 * Dot, Mathf.Round((center.y + DividerY) / Dot) * Dot, w - 8 * Dot, Tint(accent, 0.3f));
+
+            // Emblem with a dithered diamond halo behind it.
+            Vector2 icon = new(center.x, center.y + IconY);
+            for (int dy = -11; dy <= 11; dy++)
+                for (int dx = -11; dx <= 11; dx++)
+                {
+                    int d = Mathf.Abs(dx) + Mathf.Abs(dy);
+                    if (d > 11 || ((dx + dy) & 1) != 0) continue;
+                    float a = (d < 6 ? 0.12f : 0.06f) + 0.08f * e;
+                    Rect(mesh, icon.x + (dx - 0.5f) * IconDot, icon.y + (dy - 0.5f) * IconDot, IconDot, IconDot, Tint(accent, a));
+                }
+            string[] map = Emblem(augment);
+            for (int row = 0; row < map.Length; row++)
+                for (int col = 0; col < map[row].Length; col++)
+                {
+                    char c = map[row][col];
+                    if (c == '.') continue;
+                    Color color = c == 'w' ? bright : c == 'd' ? Tint(accent, 0.55f) : accent;
+                    Rect(mesh, icon.x + (col - 7.5f) * IconDot, icon.y + (7.5f - row - 1f) * IconDot, IconDot, IconDot, color);
+                }
+
+            // Hover: corner brackets two dots outside the card, like the menu buttons.
+            if (e > 0.5f)
+            {
+                Color bracket = Tint(bright, e);
+                float gap = 2 * Dot, arm = 6 * Dot;
+                foreach (var (cx, cy, sx, sy) in new[] { (x - gap, y - gap, 1f, 1f), (x + w + gap, y - gap, -1f, 1f),
+                                                        (x - gap, y + h + gap, 1f, -1f), (x + w + gap, y + h + gap, -1f, -1f) })
+                {
+                    Rect(mesh, sx > 0 ? cx : cx - arm, sy > 0 ? cy : cy - Dot, arm, Dot, bracket);
+                    Rect(mesh, sx > 0 ? cx : cx - Dot, sy > 0 ? cy : cy - arm, Dot, arm, bracket);
+                }
+            }
         }
 
-        private void Update() { if (emphasis > .01f) SetVerticesDirty(); }
-
-        private void DrawEmblem(UnityEngine.UI.VertexHelper mesh, Vector2 p, Color c)
+        // 15x15 dot emblems: w = bright, a = accent, d = dim.
+        private static string[] Emblem(AugmentType type) => type switch
         {
-            if (augment == AugmentType.PortalKit)
+            AugmentType.PortalKit => new[]
             {
-                RingDiamond(mesh,p + Vector2.left*25,31,3,c);
-                RingDiamond(mesh,p + Vector2.right*25,31,3,Tint(c,.65f));
-                Line(mesh,p+Vector2.left*14,p+Vector2.right*14,3,c);
-                return;
-            }
-            if (augment == AugmentType.ChainBarrier)
+                "...............", "...............", "...............", "...............",
+                "...a.......d...", "..a.a.....d.d..", ".a...a...d...d.", "a..w..aad..w..d",
+                ".a...a...d...d.", "..a.a.....d.d..", "...a.......d...", "...............",
+                "...............", "...............", "...............",
+            },
+            AugmentType.ChainBarrier => new[]
             {
-                Line(mesh,p+Vector2.left*40,p+Vector2.right*40,3,c);
-                for(int i=-1;i<=1;i++) RingDiamond(mesh,p+Vector2.right*i*35,19,4,c);
-                return;
-            }
-            if (augment == AugmentType.TimedBarrier)
+                "...............", "...............", "...............", "...............",
+                "...............", ".aaa..aaa..aaa.", ".awaddawaddawa.", ".aaa..aaa..aaa.",
+                "...............", "..w....w....w..", "...............", "...............",
+                "...............", "...............", "...............",
+            },
+            AugmentType.TimedBarrier => new[]
             {
-                RingDiamond(mesh,p,42,4,c);
-                Line(mesh,p,p+Vector2.up*27,4,c); Line(mesh,p,p+Vector2.right*19,4,c);
-                Line(mesh,p+new Vector2(-13,53),p+new Vector2(13,53),4,c);
-                return;
-            }
-            if (augment == AugmentType.LongerFreeze)
+                "...............", "...............", "...aaaaaaaaa...", "...a.......a...",
+                "...a...w...a...", "...a...w...a...", "...a...w...a...", "...a...www.a...",
+                "...a.......a...", "...a.......a...", "...aaaaaaaaa...", "....d.....d....",
+                "...............", "...............", "...............",
+            },
+            AugmentType.LongerFreeze => new[]
             {
-                Line(mesh, p + new Vector2(-32, 41), p + new Vector2(32, 41), 5, c);
-                Line(mesh, p + new Vector2(-32, -41), p + new Vector2(32, -41), 5, c);
-                foreach (int side in new[] { -1, 1 })
-                {
-                    Line(mesh, p + new Vector2(side * 26, 35), p, 3, c);
-                    Line(mesh, p, p + new Vector2(side * 26, -35), 3, c);
-                }
-                Polygon(mesh, new[] { p + new Vector2(-18, 26), p + new Vector2(18, 26), p + new Vector2(0, 5) }, Tint(c, .7f));
-                Polygon(mesh, new[] { p + new Vector2(-21, -31), p + new Vector2(21, -31), p + new Vector2(0, -9) }, c);
-            }
-            else if (augment == AugmentType.ShieldEnergy)
+                "...............", "...............", "...aaaaaaaaa...", "....a.....a....",
+                ".....a.w.a.....", "......a.a......", ".......a.......", "......a.a......",
+                ".....a...a.....", "....a.www.a....", "...aaaaaaaaa...", "...............",
+                "...............", "...............", "...............",
+            },
+            AugmentType.ShieldEnergy => new[]
             {
-                Vector2[] shield = { p + new Vector2(0, 46), p + new Vector2(36, 30), p + new Vector2(30, -15), p + new Vector2(0, -47), p + new Vector2(-30, -15), p + new Vector2(-36, 30) };
-                Polygon(mesh, shield, Tint(c, .14f));
-                for (int i = 0; i < shield.Length; i++) Line(mesh, shield[i], shield[(i + 1) % shield.Length], 4, c);
-                Polygon(mesh, new[] { p + new Vector2(8, 29), p + new Vector2(-16, -3), p + new Vector2(0, -3), p + new Vector2(-6, -28), p + new Vector2(19, 8), p + new Vector2(3, 8) }, c);
-            }
-            else
+                "...............", "...............", "...aaaaaaaaa...", "...a....w..a...",
+                "...a...ww..a...", "...a..ww...a...", "...a.wwwww.a...", "....a..ww.a....",
+                ".....a.w.a.....", "......a.a......", ".......a.......", "...............",
+                "...............", "...............", "...............",
+            },
+            _ => new[]   // core repair
             {
-                RingDiamond(mesh, p, 47, 3, c);
-                foreach (int side in new[] { -1, 1 })
-                {
-                    Line(mesh, p + new Vector2(side * 56, -8), p + new Vector2(side * 56, 17), 2, Tint(c, .7f));
-                    Diamond(mesh, p + new Vector2(side * 56, 23), 4, c);
-                }
-                Quad(mesh, p + new Vector2(-7, -25), new Vector2(14, 50), c, c);
-                Quad(mesh, p + new Vector2(-25, -7), new Vector2(50, 14), c, c);
-            }
+                "...............", "...............", ".d.............", "...aaaaaaaaa...",
+                "...a.......a...", "...a...w...a...", "...a...w...a...", "...a.wwwww.a...",
+                "...a...w...a...", "...a...w...a...", "...a.......a...", "...aaaaaaaaa...",
+                ".............d.", "...............", "...............",
+            },
+        };
+
+        private static void DottedRow(UnityEngine.UI.VertexHelper mesh, float x, float y, float width, Color color)
+        {
+            for (float px = x; px + Dot <= x + width; px += 2 * Dot) Rect(mesh, px, y, Dot, Dot, color);
         }
 
         private static Color Tint(Color c, float alpha) { c.a = alpha; return c; }
-        private static Vector2[] Bevel(Vector2 c, float w, float h, float cut) => new[] {
-            c + new Vector2(-w/2+cut,-h/2), c + new Vector2(w/2-cut,-h/2), c + new Vector2(w/2,-h/2+cut), c + new Vector2(w/2,h/2-cut),
-            c + new Vector2(w/2-cut,h/2), c + new Vector2(-w/2+cut,h/2), c + new Vector2(-w/2,h/2-cut), c + new Vector2(-w/2,-h/2+cut) };
-        private static void Polygon(UnityEngine.UI.VertexHelper mesh, Vector2[] points, Color c)
-        {
-            int start = mesh.currentVertCount;
-            foreach (Vector2 p in points) mesh.AddVert(p, c, Vector2.zero);
-            for (int i = 1; i < points.Length - 1; i++) mesh.AddTriangle(start, start + i, start + i + 1);
-        }
-        private static void Quad(UnityEngine.UI.VertexHelper mesh, Vector2 bottomLeft, Vector2 size, Color bottom, Color top)
+
+        private static void Rect(UnityEngine.UI.VertexHelper mesh, float x, float y, float width, float height, Color c)
         {
             int i = mesh.currentVertCount;
-            mesh.AddVert(bottomLeft, bottom, Vector2.zero); mesh.AddVert(bottomLeft + new Vector2(size.x, 0), bottom, Vector2.zero);
-            mesh.AddVert(bottomLeft + size, top, Vector2.zero); mesh.AddVert(bottomLeft + new Vector2(0, size.y), top, Vector2.zero);
-            mesh.AddTriangle(i, i+1, i+2); mesh.AddTriangle(i, i+2, i+3);
-        }
-        private static void Line(UnityEngine.UI.VertexHelper mesh, Vector2 a, Vector2 b, float width, Color c)
-        {
-            Vector2 n = new Vector2(-(b-a).y, (b-a).x).normalized * width / 2;
-            Polygon(mesh, new[] { a-n, b-n, b+n, a+n }, c);
-        }
-        private static void Diamond(UnityEngine.UI.VertexHelper mesh, Vector2 c, float radius, Color color) =>
-            Polygon(mesh, new[] { c+Vector2.down*radius, c+Vector2.right*radius, c+Vector2.up*radius, c+Vector2.left*radius }, color);
-        private static void RingDiamond(UnityEngine.UI.VertexHelper mesh, Vector2 c, float radius, float width, Color color)
-        {
-            Vector2[] p = { c+Vector2.down*radius, c+Vector2.right*radius, c+Vector2.up*radius, c+Vector2.left*radius };
-            for (int i = 0; i < 4; i++) Line(mesh, p[i], p[(i+1)%4], width, color);
-        }
-        private static void Halo(UnityEngine.UI.VertexHelper mesh, Vector2 c, float radius, Color color)
-        {
-            int start = mesh.currentVertCount; mesh.AddVert(c, color, Vector2.zero);
-            color.a = 0;
-            for (int i = 0; i <= 48; i++)
-            {
-                float a = i * Mathf.PI * 2 / 48;
-                mesh.AddVert(c + new Vector2(Mathf.Cos(a), Mathf.Sin(a))*radius, color, Vector2.zero);
-                if (i > 0) mesh.AddTriangle(start, start+i, start+i+1);
-            }
-        }
-        private static void Ring(UnityEngine.UI.VertexHelper mesh, Vector2 c, float w, float h, float cut, float width, Color color)
-        {
-            Vector2[] outer = Bevel(c,w,h,cut), inner = Bevel(c,w-width*2,h-width*2,Mathf.Max(1,cut-width));
-            for (int i = 0; i < 8; i++) Polygon(mesh, new[] { outer[i], outer[(i+1)%8], inner[(i+1)%8], inner[i] }, color);
+            mesh.AddVert(new Vector3(x, y), c, Vector2.zero);
+            mesh.AddVert(new Vector3(x + width, y), c, Vector2.zero);
+            mesh.AddVert(new Vector3(x + width, y + height), c, Vector2.zero);
+            mesh.AddVert(new Vector3(x, y + height), c, Vector2.zero);
+            mesh.AddTriangle(i, i + 1, i + 2); mesh.AddTriangle(i, i + 2, i + 3);
         }
     }
 }

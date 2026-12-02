@@ -9,7 +9,7 @@ namespace FourCore
         [SerializeField] private TMP_Text[] healthLabels;
         [SerializeField] private SpriteRenderer projectilePrefab;
         [SerializeField] private SpriteRenderer pathCellPrefab;
-        private SpriteRenderer[] missiles;
+        private DotMissile[] missiles;
         private SpriteRenderer[,] paths;
         private SpriteRenderer[] chargeCells;
         private int teleportSerial = -1;
@@ -23,11 +23,10 @@ namespace FourCore
         {
             this.beams=beams;
             this.state = state; this.core = core; block = new MaterialPropertyBlock();
-            missiles = new SpriteRenderer[state.Missiles.Length]; paths = new SpriteRenderer[state.Missiles.Length, 24];
+            missiles = new DotMissile[state.Missiles.Length]; paths = new SpriteRenderer[state.Missiles.Length, 24];
             for (int i = 0; i < missiles.Length; i++)
             {
-                missiles[i] = Instantiate(projectilePrefab, transform, false);
-                missiles[i].sortingOrder = 11; missiles[i].transform.localScale = new Vector3(0.2f, 0.45f, 1f);
+                missiles[i] = DotMissile.Create(transform, "Boss Missile", 11);   // dot-art shot, like the enemy missiles
                 for (int j = 0; j < 24; j++) paths[i,j] = Instantiate(pathCellPrefab, transform, false);
             }
             chargeCells=new SpriteRenderer[5];
@@ -50,8 +49,8 @@ namespace FourCore
                 BossProjectile m = state.Missiles[i];
                 missiles[i].gameObject.SetActive(state.Active && m.Active);
                 missiles[i].transform.localPosition = GameConfig.LogicalToWorld(m.Position, -0.2f);
-                missiles[i].transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(m.Direction.y, m.Direction.x) * Mathf.Rad2Deg - 90f);
-                missiles[i].color = m.Reflected ? new Color(0.05f,0.65f,1f) : new Color(1f,0.3f,0.55f);
+                if (m.Direction != Vector2Int.zero) missiles[i].Face(m.Direction);
+                missiles[i].Tint = m.Reflected ? EnemyView.ReflectedMissileColor : new Color(1f,0.3f,0.55f);
                 Vector2Int direction = state.Side switch { 0 => Vector2Int.down, 1 => Vector2Int.left, 2 => Vector2Int.up, _ => Vector2Int.right };
                 // Show the forthcoming volley even during the resting/aiming turn.
                 BossState preview = state.Copy();

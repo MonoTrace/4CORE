@@ -122,6 +122,15 @@ namespace FourCore
             SetVisibility(visibility);
         }
 
+        // Per-chapter grid tint (ChapterTheme); keeps the current fade visibility.
+        public void SetGridColor(Color color)
+        {
+            modeColor = color;
+            SetVisibility(visibility);
+        }
+
+        public Color GridColor => modeColor;
+
         public static Material CreateUnlitMaterial(Color color, string materialName)
         {
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");

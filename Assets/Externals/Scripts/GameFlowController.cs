@@ -134,6 +134,29 @@ namespace FourCore
             else if(startButton!=null)startButton.onClick.AddListener(BeginGame);
             if(infiniteModeButton!=null)infiniteModeButton.onClick.AddListener(BeginInfiniteMode);
             quitButton.onClick.AddListener(Quit);
+            foreach (var menu in new[] { startButton, stageModeButton, infiniteModeButton, quitButton, retryButton, menuButton })
+                PixelMenuButton.Attach(menu);
+            // Game-over buttons drop their solid fill and show only text + dot brackets, like the title menu.
+            // The Image stays (alpha 0) so the whole button area still takes clicks.
+            foreach (var plain in new[] { retryButton, menuButton })
+                if (plain != null && plain.TryGetComponent(out UnityEngine.UI.Image fill))
+                {
+                    fill.color = new Color(1f, 1f, 1f, 0f);
+                    var colors = plain.colors; colors.normalColor = fill.color; plain.colors = colors;
+                }
+            // Mode buttons light in their mode's colour: stage = player blue, infinite = danger red.
+            PixelMenuButton stageHighlight = PixelMenuButton.Attach(stageModeButton);
+            if (stageHighlight != null) stageHighlight.Accent = new Color(0.3f, 0.62f, 1f, 1f);
+            PixelMenuButton infiniteHighlight = PixelMenuButton.Attach(infiniteModeButton);
+            if (infiniteHighlight != null) infiniteHighlight.Accent = new Color(1f, 0.28f, 0.32f, 1f);
+            PauseMenu.Create(this);
+            ChapterTheme.Create(board, output, enemies);
+            if (titleGroup != null) TitleStarfield.Create(titleGroup.transform);
+            // Start the title with STAGE MODE selected so the arrow keys (Down -> INFINITE MODE) and
+            // Enter / Space work straight away. Selecting from code is silent (no hover blip).
+            UnityEngine.UI.Button firstTitleButton = stageModeButton != null ? stageModeButton : startButton;
+            if (firstTitleButton != null && UnityEngine.EventSystems.EventSystem.current != null)
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(firstTitleButton.gameObject);
             State = GameFlowState.Title;
             initialized = true;
             SetCamera(TitlePosition(), titleZoom);
@@ -239,8 +262,9 @@ namespace FourCore
             SetRewardChrome(1f);
             foreach (var card in cards) card.GetComponent<AugmentCardView>().EndPresentation();
             rewardTransition = false; rewardGroup.interactable = true;
+            // Like the title's STAGE MODE: the first (leftmost) card starts selected; arrows move, Enter/Space choose.
             if (UnityEngine.EventSystems.EventSystem.current != null)
-                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(shieldReward.gameObject);
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(freezeReward.gameObject);
         }
         private void ConfigureAugmentChoices()
         {
@@ -267,7 +291,7 @@ namespace FourCore
             }
             foreach (var text in rewardGroup.GetComponentsInChildren<TMPro.TMP_Text>(true))
             {
-                if (text.name == "Title") text.text = $"STAGE {enemies.Run.Chapter} CLEAR";
+                if (text.name == "Title") text.text = $"CHAPTER {enemies.Run.Chapter} CLEAR";
                 if (text.name == "Prompt") text.text = "CHOOSE AN AUGMENT";
             }
         }
@@ -378,6 +402,25 @@ namespace FourCore
 
         public void Retry() => ReloadGame(true);
         public void ReturnToMenu() => ReloadGame(false);
+
+        // Pause only from live play: not during intros, core-damage focus, rewards or game over.
+        public bool CanPause => State == GameFlowState.Playing && !loadingScene && controls != null
+            && controls.GameplayInputEnabled && !controls.PresentationInputLocked;
+
+        // Freezes time like the game-over screen does, so ReloadGame (RETRY / MENU) restores it.
+        public void SetPaused(bool paused)
+        {
+            if (controls == null) return;
+            if (paused)
+            {
+                if (ownsGameOverPause) return;
+                gameOverTimeScale = Time.timeScale;
+                ownsGameOverPause = true;
+                Time.timeScale = 0f;
+            }
+            else ReleaseGameOverPause();
+            controls.Paused = paused;
+        }
 
         private void ReloadGame(bool startImmediately)
         {

@@ -27,7 +27,7 @@ namespace FourCore
         private AugmentType[] rewardChoices = Array.Empty<AugmentType>();
         public System.Collections.Generic.IReadOnlyList<AugmentType> RewardChoices => rewardChoices;
         public bool Has(AugmentType type) => PrimaryAugment == type;
-        public string StageLabel => IsInfinite ? "INFINITE" : $"STAGE {Chapter} - {StageCatalog.Name(Chapter)}";
+        public string StageLabel => IsInfinite ? "INFINITE" : $"CHAPTER {Chapter} - {StageCatalog.Name(Chapter)}";
         private bool freezeJustActivated;
         public EncounterPhase Phase { get; private set; }
         public const int EnemiesPerChapter = 30;

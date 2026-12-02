@@ -20,8 +20,14 @@ MonoBehaviour:
     rid: 456415639703912473
   m_ActivePlatformGuid: 
   m_AdditionalPlatformBuildSettings: []
-  m_OverrideGlobalSceneList: 0
-  m_Scenes: []
+  m_OverrideGlobalSceneList: 1
+  m_Scenes:
+  - m_enabled: 1
+    m_path: Assets/Externals/Scenes/SplashScene.unity
+    m_guid: e40bc2a839c035342892533e3eae01c2
+  - m_enabled: 1
+    m_path: Assets/Externals/Scenes/GameScene.unity
+    m_guid: 8c9cfa26abfee488c85f1582747f6a02
   m_HasScriptingDefines: 1
   m_ScriptingDefines:
   - MOREMOUNTAINS_NICEVIBRATIONS_INSTALLED

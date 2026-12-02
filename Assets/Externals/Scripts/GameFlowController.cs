@@ -50,6 +50,7 @@ namespace FourCore
         private PlayerController controls;
         private EnemyManager enemies;
         private bool initialized;
+        public bool IsInitialized => initialized;
         private bool damageCameraActive;
         private bool rewardTransition;
         private RewardIris rewardIris;

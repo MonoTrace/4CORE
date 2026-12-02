@@ -100,14 +100,14 @@ namespace FourCore
                 {
                     ages[i] = 0f;
                     phases[i] = next ? LinkPhase.Reconnecting : LinkPhase.Breaking;
-                    if (!next) BeginHitStop();
+                    if (!next) BeginHitStop(coreView.GetCellTransform(i).position);
                 }
                 alive[i] = next;
             }
             RenderLines();
         }
 
-        private void BeginHitStop()
+        private void BeginHitStop(Vector3 destroyedCorePosition)
         {
             if (!ownsHitStop)
             {
@@ -116,7 +116,7 @@ namespace FourCore
                 Time.timeScale = 0f;
                 controls.SetPresentationInputLock(true);
                 damageSequenceAge = 0f;
-                gameFlow?.BeginCoreDamageFocus();
+                gameFlow?.BeginCoreDamageFocus(destroyedCorePosition);
             }
             stopRemaining = BreakDuration + zoomOutDuration;
         }

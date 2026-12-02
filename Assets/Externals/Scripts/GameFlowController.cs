@@ -56,12 +56,15 @@ namespace FourCore
         private RewardIris rewardIris;
         private Vector2 rewardTitlePosition, rewardPromptPosition;
         private Vector3 damageCameraOrigin;
+        private Vector3 damageCameraTarget;
         private float damageCameraZoom;
 
-        public void BeginCoreDamageFocus()
+        public void BeginCoreDamageFocus(Vector3 destroyedCorePosition)
         {
             if (!initialized || State != GameFlowState.Playing || damageCameraActive) return;
             damageCameraOrigin = sceneCamera != null ? sceneCamera.transform.position : output.transform.position;
+            damageCameraTarget = destroyedCorePosition;
+            damageCameraTarget.z = damageCameraOrigin.z;
             damageCameraZoom = sceneCamera != null ? sceneCamera.Lens.OrthographicSize : output.orthographicSize;
             damageCameraActive = true;
         }
@@ -70,9 +73,7 @@ namespace FourCore
         {
             if (!damageCameraActive) return;
             float eased = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(amount));
-            Vector3 focus = player.position;
-            focus.z = damageCameraOrigin.z;
-            SetCamera(Vector3.Lerp(damageCameraOrigin, focus, eased),
+            SetCamera(Vector3.Lerp(damageCameraOrigin, damageCameraTarget, eased),
                 Mathf.Lerp(damageCameraZoom, Mathf.Min(damageCameraZoom, 4f), eased));
         }
 

@@ -10,6 +10,8 @@ namespace FourCore
         [SerializeField] private MeshRenderer[] cellRenderers;
         [SerializeField] private TMPro.TMP_Text[] recoveryLabels;
         [SerializeField] private Color brokenColor = new(0.22f, 0.035f, 0.045f, 1f);
+        [Header("Glow")]
+        [SerializeField, Min(1f)] private float aliveGlow = 2.4f;
         [Header("PIXELFX")]
         [SerializeField, Min(0.01f)] private float breakEffectScale = 0.8f;
         [SerializeField, Min(0.01f)] private float recoverEffectScale = 0.8f;
@@ -46,12 +48,13 @@ namespace FourCore
                 if (cellRenderers != null && index < cellRenderers.Length && cellRenderers[index] != null)
                 {
                     properties.Clear();
+                    properties.SetFloat("_Glow", alive ? aliveGlow : 1f);
                     if (!alive)
                     {
                         properties.SetColor("_BaseColor", brokenColor);
                         properties.SetColor("_Color", brokenColor);
                     }
-                    cellRenderers[index].SetPropertyBlock(alive ? null : properties);
+                    cellRenderers[index].SetPropertyBlock(properties);
                 }
                 if (recoveryLabels != null && index < recoveryLabels.Length && recoveryLabels[index] != null)
                 {

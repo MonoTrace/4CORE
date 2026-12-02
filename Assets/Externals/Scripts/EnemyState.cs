@@ -18,7 +18,8 @@ namespace FourCore
         public int MoveCount { get; private set; }
         public bool CountsTowardStage { get; private set; } = true;
         public bool IsFragment { get; private set; }
-        public bool BodyVisible => (Traits & EnemyTraits.Phase)==0 || MoveCount==0 || MoveCount%2==1;
+        // Phase enemies show for two moves, then vanish for two (moves 0-1 visible, 2-3 hidden, 4-5 visible...).
+        public bool BodyVisible => (Traits & EnemyTraits.Phase)==0 || (MoveCount / 2) % 2 == 0;
         public EnemyState WithTraits(EnemyTraits traits){Traits=traits;return this;}
         public EnemyState AsFragment(){IsFragment=true;CountsTowardStage=false;return this;}
         public bool Armored { get; private set; }

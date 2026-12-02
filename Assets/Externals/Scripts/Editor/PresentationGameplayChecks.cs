@@ -34,7 +34,7 @@ namespace FourCore.EditorTools
                 }
                 yield return next;
             }
-            const string result = "PASS: pickup effects/undo, diagonal boss combat, death-centered black iris/full coverage, cards rising from below screen, selection gate, shrinking card flight/player absorption/next round";
+            const string result = "PASS: pickup effects/undo, diagonal boss combat, reward panel descending from above, selection gate, preserved screen opening/card absorption, and next-chapter flight";
             SessionState.SetString("4CORE.PresentationChecks", result);
             Debug.Log(result);
         }
@@ -110,26 +110,30 @@ namespace FourCore.EditorTools
             var iris = Read<RewardIris>(flow, "rewardIris");
             var card = button.GetComponent<AugmentCardView>();
             var rect = (RectTransform)button.transform;
-            Need(iris.Radius == 0f && !group.interactable && !controls.GameplayInputEnabled, "reward begins at zero-radius iris with input blocked");
-            Need(rect.anchoredPosition.y + rect.rect.height * .5f < ((RectTransform)group.transform).rect.yMin, "cards start entirely below screen");
-            Vector2 deathPoint = (Vector2)typeof(GameFlowController).GetMethod("RewardPoint", Fields).Invoke(flow, new object[] { manager.LastDeathWorldPosition });
-            Need(Vector2.Distance(iris.Center, deathPoint) < .01f, "iris centered on final destruction");
+            var panel = Read<RectTransform>(flow, "rewardPanel");
+            Vector2 restingPanel = Read<Vector2>(flow, "rewardRestPosition");
+            float startingY = panel.anchoredPosition.y;
+            Need(iris.Radius == 0f && !group.interactable && !controls.GameplayInputEnabled, "entry has no iris and blocks input");
+            Need(startingY > restingPanel.y + panel.rect.height, "reward screen starts fully above the viewport");
             Need(Vector3.Distance(manager.LastDeathWorldPosition, manager.transform.TransformPoint(GameConfig.LogicalToWorld(manager.Boss.LastDestroyedCell))) < .01f, "final boss cell recorded");
             button.onClick.Invoke(); Need(manager.Run.NeedsReward, "cannot choose during reveal");
-            yield return new WaitForSecondsRealtime(.3f);
+            Vector3 departurePosition = playerView.transform.position;
+            deadline = Time.realtimeSinceStartup + 4f;
+            while (panel.anchoredPosition.y >= startingY - .01f && Time.realtimeSinceStartup < deadline)
+            {
+                Need(!controls.GameplayInputEnabled, "departure blocks gameplay");
+                yield return null;
+            }
+            Need(playerView.transform.position.x > departurePosition.x + 1f, "player flies right before the reward panel descends");
+            yield return new WaitForSecondsRealtime(.25f);
+            Need(panel.anchoredPosition.y > restingPanel.y && panel.anchoredPosition.y < startingY && !group.interactable, "whole panel slides downward before selection");
+            Need(Vector2.Distance(rect.anchoredPosition, card.RestingPosition) < .01f && iris.Radius == 0f, "cards move with the panel rather than a separate rise/iris");
+            Capture("reward-descending");
+            deadline = Time.realtimeSinceStartup + 3f;
+            while (!group.interactable && Time.realtimeSinceStartup < deadline) yield return null;
+            Need(Vector2.Distance(panel.anchoredPosition, restingPanel) < .01f, "panel settles at authored position");
             float cover = (float)typeof(GameFlowController).GetMethod("IrisCoverRadius", Fields).Invoke(flow, new object[] { iris.Center });
-            Need(iris.Radius > 0f && iris.Radius < cover, "black iris expands over time");
-            Capture("reward-iris");
-            yield return new WaitForSecondsRealtime(.4f);
-            Need(iris.Radius >= cover && !group.interactable, "screen fully black before cards can be chosen");
-            Need(rect.anchoredPosition.y + rect.rect.height * .5f < ((RectTransform)group.transform).rect.yMin, "cards stay below screen until iris finishes");
-            Capture("reward-covered");
-            yield return new WaitForSecondsRealtime(.2f);
-            Need(rect.anchoredPosition.y + rect.rect.height * .5f < ((RectTransform)group.transform).rect.yMin, "short black hold before cards enter");
-            yield return new WaitForSecondsRealtime(.5f);
-            Need(rect.anchoredPosition.y < card.RestingPosition.y && !group.interactable, "cards slide upward after full cover");
-            Capture("reward-rising");
-            yield return new WaitForSecondsRealtime(.65f);
+            Need(iris.Radius >= cover && !Read<UnityEngine.UI.Image>(flow, "rewardCurtain").gameObject.activeSelf, "preserve covered backdrop for the existing selection exit");
             Need(group.interactable && group.alpha == 1f, "reward becomes selectable after reveal");
             foreach (var text in group.GetComponentsInChildren<TMPro.TMP_Text>(true))
                 if (text.name == "SelectionHint" || text.name == "FooterHint") Need(!text.gameObject.activeSelf, "selection hints removed");
@@ -141,12 +145,24 @@ namespace FourCore.EditorTools
             Need(rect.localScale.x < .9f && rect.localScale.x > .23f && group.gameObject.activeSelf, "selected card shrinks before flight");
             yield return new WaitForSecondsRealtime(.35f);
             Vector2 playerPoint = (Vector2)typeof(GameFlowController).GetMethod("RewardPoint", Fields).Invoke(flow, new object[] { playerView.transform.position });
-            Need(rect.localScale.x < .24f && Vector2.Distance(rect.anchoredPosition, playerPoint) < Vector2.Distance(selectedOrigin, playerPoint), "small card travels toward player");
+            Need(rect.localScale.x < .24f && Vector2.Distance(rect.anchoredPosition, playerPoint) < Vector2.Distance(selectedOrigin, playerPoint), $"small card travels toward player (scale={rect.localScale.x}, distance={Vector2.Distance(rect.anchoredPosition, playerPoint)}, originDistance={Vector2.Distance(selectedOrigin, playerPoint)})");
             Need(!controls.GameplayInputEnabled && iris.color.a < .2f, "world revealed while flight still blocks gameplay");
             Capture("reward-absorption");
             yield return new WaitForSecondsRealtime(.85f);
-            Need(flow.State == GameFlowState.Playing && controls.GameplayInputEnabled && !group.gameObject.activeSelf, "next round resumes after transition");
             Need(playerView.GetComponentsInChildren<SpawnPulse>().Length > 0, "player absorption pulse on arrival");
+            deadline = Time.realtimeSinceStartup + 12f;
+            bool capturedChapterFlight = false;
+            while (flow.State != GameFlowState.Playing && Time.realtimeSinceStartup < deadline)
+            {
+                Need(!controls.GameplayInputEnabled, "chapter travel blocks input");
+                if (!capturedChapterFlight && presentation.ChapterBannerActive && Read<int>(presentation, "chapterBeat") == 2 && !Read<bool>(presentation, "titleAnimating"))
+                {
+                    Capture("chapter-flight-banner");
+                    capturedChapterFlight = true;
+                }
+                yield return null;
+            }
+            Need(flow.State == GameFlowState.Playing && controls.GameplayInputEnabled && !group.gameObject.activeSelf, "next round resumes after chapter travel");
         }
     }
 }

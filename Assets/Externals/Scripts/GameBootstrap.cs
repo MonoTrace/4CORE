@@ -25,6 +25,7 @@ namespace FourCore
         {
             // Set the startup view before the first frame, including while the sheet loads.
             ConfigureCamera();
+            if (gameFlow != null) gameFlow.PrepareStartupUI();
         }
 
         private System.Collections.IEnumerator Start()
@@ -107,7 +108,8 @@ namespace FourCore
                 playerState, playerView, playerEnergyState, coreState, coreView,
                 shieldState, shieldView, scoreState, turnManager, enemyManager));
             if (gameFlow != null)
-                gameFlow.Initialize(Camera.main, playerView.transform, boardView, coreView.gameObject, playerController, enemyManager,scoreState);
+                gameFlow.Initialize(Camera.main, playerView.transform, boardView, coreView.gameObject, playerController, enemyManager,
+                    scoreState,runPresentation,transform);
         }
 
         private void ConfigureCamera()

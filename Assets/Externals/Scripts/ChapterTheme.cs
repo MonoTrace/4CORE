@@ -12,6 +12,7 @@ namespace FourCore
         private BoardView board;
         private Camera view;
         private EnemyManager encounter;
+        private GameFlowController flow;
         private Color fromBackground, fromGrid;
         private int shownChapter = -1;
         private bool shownInfinite;
@@ -32,11 +33,12 @@ namespace FourCore
             _ => new Color(0.55f, 0.27f, 0.07f, 0.9f),
         };
 
-        public static ChapterTheme Create(BoardView board, Camera view, EnemyManager encounter)
+        public static ChapterTheme Create(BoardView board, Camera view, EnemyManager encounter, GameFlowController flow = null)
         {
             if (board == null || view == null || encounter == null) return null;
             ChapterTheme theme = board.gameObject.AddComponent<ChapterTheme>();
             theme.board = board; theme.view = view; theme.encounter = encounter;
+            theme.flow = flow;
             return theme;
         }
 
@@ -78,7 +80,7 @@ namespace FourCore
 
         private void Apply(Color background, Color grid)
         {
-            view.backgroundColor = background;
+            if (flow == null || !flow.ChapterFlightActive) view.backgroundColor = background;
             board.SetGridColor(grid);
         }
     }

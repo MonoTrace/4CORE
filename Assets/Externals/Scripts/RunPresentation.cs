@@ -23,6 +23,9 @@ namespace FourCore
         private AudioClip shieldPickupClip;
         private int noteIndex;
         private bool wasPlaying;
+        public bool ChapterBannerActive { get; private set; }
+        public float ChapterBannerDuration => ChapterBeatSeconds * 2f + ChapterHoldSeconds + TitleSteps * TitleStepSeconds;
+        private bool skipNextGameplayBanner;
         private Material freezeMaterial,originalFreezeMaterial;
         private bool wasFrozen;
         private float freezeAge,freezeAlpha;
@@ -163,8 +166,41 @@ namespace FourCore
             wasFrozen=encounter.Run.FreezeMoves>0;freezeAge=wasFrozen?1f:0f;freezeAlpha=wasFrozen ? .12f : 0f;
             audioSource.Stop();audioSource.pitch=1f;audioSource.PlayOneShot(undoClip);ShowNotice("UNDO");
         }
+        public System.Collections.IEnumerator PlayChapterTransitionBanner(CanvasGroup hud)
+        {
+            var siblings = new System.Collections.Generic.List<GameObject>();
+            var active = new System.Collections.Generic.List<bool>();
+            foreach (Transform child in hud.transform)
+            {
+                if (noticeText.transform == child || noticeText.transform.IsChildOf(child)) continue;
+                siblings.Add(child.gameObject);
+                active.Add(child.gameObject.activeSelf);
+                child.gameObject.SetActive(false);
+            }
+            float previousAlpha = hud.alpha;
+            ChapterBannerActive = true;
+            skipNextGameplayBanner = true;
+            hud.alpha = 1f;
+            ShowNotice(encounter.Run.StageLabel);
+            try
+            {
+                while (noticeRemaining > 0f) yield return null;
+            }
+            finally
+            {
+                ChapterBannerActive = false;
+                noticeText.gameObject.SetActive(false);
+                hud.alpha = previousAlpha;
+                for (int i = 0; i < siblings.Count; i++)
+                    if (siblings[i] != null) siblings[i].SetActive(active[i]);
+            }
+        }
+
         public void ShowNotice(string text)
         {
+            // Combat is communicated by the hit/shield effects without interrupting the banner.
+            if (text is "HIT" or "SHIELD BREAK" or "WARNING" or "RESONANCE BLOCKED" or "CHARGE BLOCKED" or "UNDO" or "NO UNDO")
+                return;
             if (noticeSize <= 0f)
             {
                 noticeSize = noticeText.fontSize; noticeColor = noticeText.color;
@@ -194,7 +230,7 @@ namespace FourCore
         }
 
         private const float ChapterBeatSeconds = 0.8f;   // gap between "CHAPTER 1", "-" and the title
-        private const float ChapterHoldSeconds = 1.8f;   // how long the full banner stays
+        private const float ChapterHoldSeconds = 0.4f; // time from completion until hidden, for every chapter
         private const int SlideStart = 8;                // ASSAULT: the title starts this many letters to the right
         private const int PhaseFlickers = 8;             // PHASE: ghost / solid swaps before it settles
         private const int DropHeight = 3;                // ARTILLERY: each letter falls this many rows
@@ -325,16 +361,20 @@ namespace FourCore
         {
             if (encounter == null) return;
             if (controls.GameplayInputEnabled && !wasPlaying)
-                ShowNotice(encounter.Run.StageLabel);
+            {
+                if (skipNextGameplayBanner) skipNextGameplayBanner = false;
+                else ShowNotice(encounter.Run.StageLabel);
+            }
             wasPlaying = controls.GameplayInputEnabled;
             noticeRemaining = Mathf.Max(0f,noticeRemaining-Time.unscaledDeltaTime);
-            if (chapterReveal && noticeRemaining > 0f && controls.GameplayInputEnabled)
+            bool showNotice = controls.GameplayInputEnabled || ChapterBannerActive;
+            if (chapterReveal && noticeRemaining > 0f && showNotice)
             {
                 chapterAge += Time.unscaledDeltaTime;
                 RevealChapter();
                 AnimateTitle();
             }
-            noticeText.gameObject.SetActive(controls.GameplayInputEnabled && noticeRemaining > 0f);
+            noticeText.gameObject.SetActive(showNotice && noticeRemaining > 0f);
             if (noticeRemaining > 0f) noticeText.alpha = Mathf.Min(1f,noticeRemaining*4f);
             bool frozen = encounter.Run.FreezeMoves > 0;
             if(frozen&&!wasFrozen)
@@ -379,6 +419,11 @@ namespace FourCore
         {
             progressChapter = encounter.Run.Chapter;
             progressMode = encounter.Run.Mode;
+            Color tint = ChapterTheme.Grid(progressChapter);
+            float gray = tint.grayscale;
+            tint = Color.Lerp(new Color(gray, gray, gray), tint, 0.12f);
+            tint.a = progress.color.a;
+            progress.color = tint;
             progress.fillAmount = progressFrom = progressTarget = TargetProgress;
             progressAge = ProgressDuration;
         }

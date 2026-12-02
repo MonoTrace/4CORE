@@ -30,7 +30,7 @@ namespace FourCore
         public string StageLabel => IsInfinite ? "INFINITE" : $"CHAPTER {Chapter} - {StageCatalog.Name(Chapter)}";
         private bool freezeJustActivated;
         public EncounterPhase Phase { get; private set; }
-        public const int EnemiesPerChapter = 30;
+        public static int EnemiesPerChapter => GameBalance.Int("enemies_per_chapter");
         public event Action Changed;
         public event Action<string> Notice;
         public void Announce(string text)=>Notice?.Invoke(text);
@@ -87,7 +87,7 @@ namespace FourCore
             {
                 case AugmentType.ShieldEnergy: BonusShieldEnergy++; break;
                 case AugmentType.CoreRecovery: BonusCoreRecovery++; break;
-                case AugmentType.LongerFreeze: BonusFreezeMoves += 2; break;
+                case AugmentType.LongerFreeze: BonusFreezeMoves += GameBalance.Int("freeze_reward_bonus"); break;
                 case AugmentType.PortalKit: break;
                 default: PrimaryAugment = type; break;
             }
@@ -99,7 +99,7 @@ namespace FourCore
         }
         public void Activate(PickupType type,bool protectCurrentTurn=true)
         {
-            if (type == PickupType.TimeFreeze) { FreezeMoves = Math.Max(FreezeMoves, 10 + BonusFreezeMoves); freezeJustActivated = protectCurrentTurn; }
+            if (type == PickupType.TimeFreeze) { FreezeMoves = Math.Max(FreezeMoves, GameBalance.Int("freeze_moves") + BonusFreezeMoves); freezeJustActivated = protectCurrentTurn; }
             if (type == PickupType.PersonalShield) PersonalShield = true;
             Changed?.Invoke();
         }
@@ -117,7 +117,8 @@ namespace FourCore
         public int SpawnGap()
         {
             int pressure = Mathf.Min(3, Chapter - 1 + (IsInfinite ? Spawned / 30 : 0));
-            return UnityEngine.Random.Range(Mathf.Max(2, 5 - pressure), Mathf.Max(4, 9 - pressure));
+            return UnityEngine.Random.Range(Mathf.Max(2, GameBalance.Int("spawn_gap_min") - pressure),
+                Mathf.Max(4, GameBalance.Int("spawn_gap_max_exclusive") - pressure));
         }
         public EnemyType ChooseEnemy()
         {

@@ -17,7 +17,7 @@ namespace FourCore
             }
         }
 
-        [SerializeField, Min(0)] private int entryDelayTurns = 1;
+        private int entryDelayTurns => GameBalance.Int("enemy_entry_delay_turns");
 
         private readonly List<EnemyRuntime> enemies = new();
         private readonly List<EnemyRuntime> removedEnemies = new();
@@ -30,7 +30,7 @@ namespace FourCore
         private PlayerEnergyState playerEnergyState;
         private ShieldState shieldState;
         private ShieldView shieldView;
-        private const int ItemDropPercent = 20;          // chance (%) that a defeated enemy drops an item
+        private static int ItemDropPercent => GameBalance.Int("item_drop_percent");
         private TurnManager turnManager;
         private ScoreState scoreState;
         private ScorePopup scorePopupPrefab;

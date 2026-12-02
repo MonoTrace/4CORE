@@ -18,21 +18,13 @@ namespace FourCore
         public int MoveCount { get; private set; }
         public bool CountsTowardStage { get; private set; } = true;
         public bool IsFragment { get; private set; }
-        // Phase enemies show for two moves, then vanish for two (moves 0-1 visible, 2-3 hidden, 4-5 visible...).
-        public bool BodyVisible => (Traits & EnemyTraits.Phase)==0 || (MoveCount / 2) % 2 == 0;
+        // The sheet controls the number of moves in each visible/hidden half-cycle.
+        public bool BodyVisible => (Traits & EnemyTraits.Phase)==0 || (MoveCount / GameBalance.Int("phase_cycle_moves")) % 2 == 0;
         public EnemyState WithTraits(EnemyTraits traits){Traits=traits;return this;}
         public EnemyState AsFragment(){IsFragment=true;CountsTowardStage=false;return this;}
         public bool Armored { get; private set; }
         public EnemyState WithArmor(){Armored=true;Life=2;return this;}
-        public int BaseScore => (Type switch
-        {
-            EnemyType.Straight => 10,
-            EnemyType.Diagonal => 20,
-            EnemyType.RightAngle => 30,
-            EnemyType.Zigzag => 40,
-            EnemyType.Missile => 40,
-            _ => 0
-        })*(Armored?2:1);
+        public int BaseScore => GameBalance.Score(Type) * (Armored ? 2 : 1);
         public GridPosition Position { get; private set; }
         public Vector2Int Direction { get; private set; }
         public int EntryDelay { get; private set; }

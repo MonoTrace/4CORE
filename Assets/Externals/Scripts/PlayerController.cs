@@ -6,9 +6,8 @@ namespace FourCore
 {
     public sealed class PlayerController : MonoBehaviour
     {
-        [Header("Held movement")]
-        [SerializeField, Min(0f)] private float initialRepeatDelay = 0.45f;
-        [SerializeField, Min(0.02f)] private float repeatInterval = 0.075f;
+        private float initialRepeatDelay => GameBalance.Float("move_repeat_delay");
+        private float repeatInterval => GameBalance.Float("move_repeat_interval");
 
         private BoardState boardState;
         private PlayerState playerState;

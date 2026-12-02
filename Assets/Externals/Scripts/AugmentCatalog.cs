@@ -21,7 +21,7 @@ namespace FourCore
         public static string Name(AugmentType type) => type switch
         {
             AugmentType.PortalKit => "PORTAL KIT", AugmentType.ChainBarrier => "CHAIN BARRIER", AugmentType.TimedBarrier => "TIMED BARRIER",
-            AugmentType.ShieldEnergy => "SHIELD ENERGY +1", AugmentType.CoreRecovery => "CORE REPAIR +1", _ => "TIME STOP +2"
+            AugmentType.ShieldEnergy => "SHIELD ENERGY +1", AugmentType.CoreRecovery => "CORE REPAIR +1", _ => $"TIME STOP +{GameBalance.Int("freeze_reward_bonus")}"
         };
         public static string Description(AugmentType type, RunState run) => type switch
         {
@@ -30,7 +30,7 @@ namespace FourCore
             AugmentType.TimedBarrier => "Shields explode 3\nturns after placing,\nhitting nearby foes.\nTimer shows on it.",
             AugmentType.ShieldEnergy => $"Energy and shield\ncap +1.\nBonus +{run.BonusShieldEnergy} -> +{run.BonusShieldEnergy + 1}",
             AugmentType.CoreRecovery => $"Cores repair faster\nevery move.\nRepair {1 + run.BonusCoreRecovery} -> {2 + run.BonusCoreRecovery}",
-            _ => $"Time stop lasts\nlonger.\n{10 + run.BonusFreezeMoves} -> {12 + run.BonusFreezeMoves} turns"
+            _ => $"Time stop lasts\nlonger.\n{GameBalance.Int("freeze_moves") + run.BonusFreezeMoves} -> {GameBalance.Int("freeze_moves") + run.BonusFreezeMoves + GameBalance.Int("freeze_reward_bonus")} turns"
         };
         public static Color Color(AugmentType type) => type switch
         {

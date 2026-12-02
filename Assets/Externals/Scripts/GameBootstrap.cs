@@ -23,16 +23,23 @@ namespace FourCore
 
         private void Awake()
         {
+            // Set the startup view before the first frame, including while the sheet loads.
+            ConfigureCamera();
+        }
+
+        private System.Collections.IEnumerator Start()
+        {
+            // Fetch once per Play session, before constructing any gameplay state.
+            yield return GameBalance.LoadForPlay();
             if (playerPrefab == null || corePrefab == null || shieldPrefab == null ||
                 scoreHud == null || enemyPrefabs == null || enemyPrefabs.Length == 0)
             {
                 Debug.LogError("Assign gameplay prefabs and scene HUD references on GameBootstrap.", this);
                 enabled = false;
-                return;
+                yield break;
             }
 
             gameObject.name = "GameRoot";
-            ConfigureCamera();
 
             CoreState coreState = new();
             ScoreState scoreState = new();

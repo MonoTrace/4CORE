@@ -13,7 +13,7 @@ namespace FourCore
 
         private readonly bool[] alive = { true, true, true, true };
         private readonly int[] recoveryTurns = new int[4];
-        public const int RecoveryDuration = 90;
+        public static int RecoveryDuration => GameBalance.Int("core_recovery_turns");
 
         public int CellCount => cells.Length;
 

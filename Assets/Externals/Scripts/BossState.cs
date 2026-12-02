@@ -88,13 +88,14 @@ namespace FourCore
             StageNumber=Mathf.Clamp(chapter,1,StageCatalog.Count);
             IsCross=StageNumber==2;PatternStep=0;
             Rotation=MoveCount=VolleyCount=PendingSplits=0;WaitingForPulse=false;
-            for (int i = 0; i < health.Length; i++) health[i] = i<CellCount ? StageNumber == 1 ? 2 : 3 : 0;
+            for (int i = 0; i < health.Length; i++)
+                health[i] = i < CellCount ? GameBalance.Int("boss_hp_chapter_" + StageNumber) : 0;
             Teleport(side);
             LastDestroyedCell = Origin;
         }
         public void Teleport(int side)
         {
-            Side = side; Origin = Site(side,IsCross); RestTurns = 1; TeleportSerial++;PatternStep=0;
+            Side = side; Origin = Site(side,IsCross); RestTurns = GameBalance.Int("boss_rest_turns"); TeleportSerial++;PatternStep=0;
             foreach (BossProjectile missile in Missiles) missile.Active = false;
         }
         public bool ConsumeRest()
